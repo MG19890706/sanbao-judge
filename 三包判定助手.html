@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汽车三包责任判定助手（经销商自助）</title>
+<style>
+:root{--blue:#0B4FA8;--blue2:#1B6FC9;--blue3:#3E9BE0;--red:#E8380D;--red2:#F21002;--orange:#F57C00;--green:#1E9E5A;--ink:#1B1D21;--sub:#5B6270;--line:#E6E8EC;--bg:#EDF3FB;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
+header{background:linear-gradient(135deg,#0A4A9E 0%,#1668C8 55%,#2E8BD6 130%);color:#fff;padding:20px 18px 22px}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
+header p{margin:6px 0 0;font-size:13px;opacity:.92}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(16,24,40,.06);margin-bottom:14px;overflow:hidden}
+.card>header{background:none;color:var(--ink);padding:14px 16px 0}
+.card>h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card>h2 .bar{width:4px;height:16px;background:linear-gradient(180deg,var(--blue),var(--blue3));border-radius:2px}
+.hint{color:var(--sub);font-size:12px;margin:4px 0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;padding:14px 16px 16px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.full{grid-column:1/-1}
+label{font-size:13px;font-weight:600}
+label .req{color:var(--red);margin-left:2px}
+label .tip{font-weight:400;color:var(--sub);font-size:12px;margin-left:4px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,111,201,.12)}
+textarea{min-height:66px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:#fff;cursor:pointer;user-select:none}
+.chip.on{border-color:var(--blue);background:#EAF2FD;color:var(--blue);font-weight:600}
+.actions{padding:0 16px 18px;display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:linear-gradient(135deg,#0B4FA8,#1B6FC9);color:#fff;flex:1;min-width:160px}
+.primary.red{background:linear-gradient(135deg,#F83B1B,#F21002)}
+.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.ghost.red{color:var(--red);border-color:#F6C9BE}
+.verdict{border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid var(--line);background:#fff}
+.v-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.v-badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#EEF0F3;color:var(--sub);white-space:nowrap}
+.v-title{font-size:19px;font-weight:800;margin:0}
+.v-sum{color:var(--sub);font-size:13.5px;margin:10px 0 0}
+.tone-red .v-badge{background:#FDECEA;color:#C4341F}.tone-red{border-left:5px solid #C4341F}
+.tone-orange .v-badge{background:#FFF1E3;color:#B65B00}.tone-orange{border-left:5px solid #E07C00}
+.tone-green .v-badge{background:#E7F6EE;color:#147A45}.tone-green{border-left:5px solid #1E9E5A}
+.tone-grey .v-badge{background:#EEF0F3;color:#5B6270}.tone-grey{border-left:5px solid #9AA1AD}
+.sec{padding:0 16px 16px}
+.sec h3{font-size:14px;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.sec h3:before{content:"";width:3px;height:13px;background:var(--blue);border-radius:2px}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+table.kv td.k{background:#F7F8FA;color:var(--sub);width:38%;font-weight:600}
+.clause{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.clause .t{font-weight:700;font-size:14px}
+.clause .t .a{color:var(--red);margin-right:6px}
+.clause .q{color:var(--sub);font-size:12.5px;margin-top:5px;border-left:3px solid var(--line);padding-left:8px}
+.clause .r{font-size:13px;margin-top:6px}
+.clause .e{font-size:12.5px;margin-top:5px;color:#B65B00}
+.clause.ref{background:#FBFBFC}
+.ol{margin:0;padding-left:20px}
+.ol li{margin-bottom:7px;font-size:13.5px}
+.ol li b{display:block}
+.ol li span{color:var(--sub);font-size:12.5px}
+.note{background:#FFF8E6;border:1px solid #F3DCA6;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#7A5A12;margin-top:10px}
+.foot{color:var(--sub);font-size:11.5px;line-height:1.7;padding:2px 4px}
+.link{word-break:break-all;font-size:12px;background:#F7F8FA;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;display:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(27,29,33,.94);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1}
+.static{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;border:1px solid #D3E1F3;border-radius:9px;padding:8px 10px;background:#F2F7FD;color:var(--ink);font-weight:600}
+.static .fix{font-size:11px;font-weight:700;color:var(--blue);background:#E1ECFB;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.miss{border-color:var(--red)!important;background:#FFF7F5!important;box-shadow:0 0 0 3px rgba(232,56,13,.12)!important}
+.remind-line{margin:0 16px 16px;padding:9px 12px;border-radius:10px;background:#EAF2FD;border:1px solid #C7DBF5;color:#134E8C;font-size:12.5px;line-height:1.6}
+.submit-card{background:linear-gradient(180deg,#FFF4F0 0%,#FFE7DF 100%);border:1px solid #F2D1C6}
+.submit-card>h2 .bar{background:linear-gradient(180deg,#F83B1B,#F21002)}
+.submit-card .sec h3:before{background:var(--red)}
+.must-remind{background:#FDECEA;border:1px solid #F0B6A8;border-left:5px solid var(--red);border-radius:10px;padding:12px 14px;margin:0 16px 12px;color:#9E2A12;font-size:13.5px;line-height:1.7}
+.must-remind b{font-size:15px;font-weight:800;display:block;margin-bottom:2px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:12px 10px 50px}.v-title{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>汽车三包责任判定助手</h1>
+  <p>经销商自助 · 输入购车日期、里程与故障情况，即时给出适用条款与建议动作</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <header><h2><span class="bar"></span>车辆与故障信息</h2><p class="hint">带 <span style="color:#E8380D">*</span> 为必填项，请全部填写；无相关记录的次数、天数请填 0</p></header>
+    <div class="grid" id="formFields"></div>
+    <div class="actions">
+      <button class="primary" id="btnJudge">开始判定</button>
+      <button class="ghost" id="btnReset">清空</button>
+    </div>
+    <div class="remind-line">判定完成后，请继续点击页面最下方的「提交问卷并留存」，否则本次查询不会被记录。</div>
+  </div>
+
+  <div id="result" style="display:none"></div>
+
+  <div class="card submit-card">
+    <header><h2><span class="bar"></span>提交与留存</h2><p class="hint">提交后系统自动记录本次查询，后台按经销商累计次数</p></header>
+    <div class="must-remind"><b>请经销商务必提交并留存</b>填写完成后请点击「提交问卷并留存」，系统将按经销商累计本次查询记录，用于服务跟进与追溯，请勿遗漏。</div>
+    <div class="actions" style="padding-top:6px">
+      <button class="primary red" id="btnSubmit">提交问卷并留存</button>
+      <button class="ghost red" id="btnCopy">复制结论摘要</button>
+      <button class="ghost" id="btnCopyLink">复制预填链接</button>
+    </div>
+    <div class="sec" style="padding-top:0">
+      <div class="link" id="prefillLink"></div>
+      <div class="note">「提交问卷并留存」会打开已预填好的问卷表单，点击其中的「提交」即完成记录并按经销商累计查询次数。本页面本身不上传任何信息；只有您主动提交问卷时才会把填写内容发送至后台统计表。</div>
+    </div>
+  </div>
+
+  <div class="foot" id="foot">依据：《家用汽车产品修理更换退货责任规定》（国家市场监督管理总局令第43号，2021年7月22日公布，2022年1月1日起施行）。本工具输出为条款指引，不构成法律意见，也不替代经营者与消费者协商、主管部门认定或司法程序；实际三包期限以三包凭证载明为准，使用补偿系数 n 以生产者明示值为准。</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>var SanbaoRules = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // sanbao-app/shared/sanbao-rules.ts
+  var sanbao_rules_exports = {};
+  __export(sanbao_rules_exports, {
+    CLAUSES: () => CLAUSES,
+    EARLY_PERIOD_DAYS: () => EARLY_PERIOD_DAYS,
+    EARLY_PERIOD_KM: () => EARLY_PERIOD_KM,
+    EARLY_REPLACE_DAYS: () => EARLY_REPLACE_DAYS,
+    EXEMPTION_REASONS: () => EXEMPTION_REASONS,
+    ISSUE_CATEGORIES: () => ISSUE_CATEGORIES,
+    MAX_COMPENSATION_RATE: () => MAX_COMPENSATION_RATE,
+    REGULATION_VERSION: () => REGULATION_VERSION,
+    REPLACEMENT_STOCK_OPTIONS: () => REPLACEMENT_STOCK_OPTIONS,
+    SANBAO_VALID_KM: () => SANBAO_VALID_KM,
+    SANBAO_VALID_YEARS: () => SANBAO_VALID_YEARS,
+    SINGLE_REPAIR_COMPENSATION_DAYS: () => SINGLE_REPAIR_COMPENSATION_DAYS,
+    VERDICT_LEVEL_META: () => VERDICT_LEVEL_META,
+    WARRANTY_KM: () => WARRANTY_KM,
+    WARRANTY_YEARS: () => WARRANTY_YEARS,
+    evaluateSanbao: () => evaluateSanbao,
+    getExemptionReason: () => getExemptionReason,
+    getIssueCategory: () => getIssueCategory,
+    maskSensitive: () => maskSensitive,
+    resolveStartDate: () => resolveStartDate
+  });
+  var REGULATION_VERSION = "\u300A\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u4FEE\u7406\u66F4\u6362\u9000\u8D27\u8D23\u4EFB\u89C4\u5B9A\u300B\uFF08\u56FD\u5BB6\u5E02\u573A\u76D1\u7763\u7BA1\u7406\u603B\u5C40\u4EE4\u7B2C43\u53F7\uFF0C2022\u5E741\u67081\u65E5\u8D77\u65BD\u884C\uFF09";
+  var SANBAO_VALID_YEARS = 2;
+  var SANBAO_VALID_KM = 5e4;
+  var WARRANTY_YEARS = 3;
+  var WARRANTY_KM = 6e4;
+  var EARLY_PERIOD_DAYS = 60;
+  var EARLY_PERIOD_KM = 3e3;
+  var EARLY_REPLACE_DAYS = 7;
+  var SINGLE_REPAIR_COMPENSATION_DAYS = 5;
+  var MAX_COMPENSATION_RATE = 5e-3;
+  var ISSUE_CATEGORIES = [
+    { value: "engine", label: "\u53D1\u52A8\u673A", group: "assembly", isAssembly: true, isArt23: false, inArt24PartList: true },
+    { value: "transmission", label: "\u53D8\u901F\u5668", group: "assembly", isAssembly: true, isArt23: false, inArt24PartList: true },
+    { value: "battery", label: "\u52A8\u529B\u84C4\u7535\u6C60", group: "assembly", isAssembly: true, isArt23: false, inArt24PartList: true },
+    { value: "drive_motor", label: "\u884C\u9A76\u9A71\u52A8\u7535\u673A", group: "assembly", isAssembly: true, isArt23: false, inArt24PartList: true },
+    { value: "steering", label: "\u8F6C\u5411\u7CFB\u7EDF\u5931\u6548", group: "severe", isAssembly: false, isArt23: true, inArt24PartList: true },
+    { value: "brake", label: "\u5236\u52A8\u7CFB\u7EDF\u5931\u6548", group: "severe", isAssembly: false, isArt23: true, inArt24PartList: true },
+    { value: "body", label: "\u8F66\u8EAB\u5F00\u88C2", group: "severe", isAssembly: false, isArt23: true, inArt24PartList: true },
+    { value: "fuel_leak", label: "\u71C3\u6CB9\u6CC4\u6F0F", group: "severe", isAssembly: false, isArt23: true, inArt24PartList: false },
+    { value: "battery_fire", label: "\u52A8\u529B\u84C4\u7535\u6C60\u8D77\u706B", group: "severe", isAssembly: false, isArt23: true, inArt24PartList: false },
+    { value: "suspension", label: "\u60AC\u67B6\u7CFB\u7EDF", group: "system", isAssembly: false, isArt23: false, inArt24PartList: true },
+    { value: "drivetrain", label: "\u4F20\u52A8\u7CFB\u7EDF", group: "system", isAssembly: false, isArt23: false, inArt24PartList: true },
+    { value: "emission", label: "\u6C61\u67D3\u63A7\u5236\u88C5\u7F6E", group: "system", isAssembly: false, isArt23: false, inArt24PartList: true },
+    { value: "consumable", label: "\u6613\u635F\u8017\u96F6\u90E8\u4EF6", group: "consumable", isAssembly: false, isArt23: false, inArt24PartList: false },
+    { value: "other", label: "\u5176\u4ED6\u8D28\u91CF\u95EE\u9898", group: "other", isAssembly: false, isArt23: false, inArt24PartList: false }
+  ];
+  function getIssueCategory(value) {
+    var _a;
+    return (_a = ISSUE_CATEGORIES.find((item) => item.value === value)) != null ? _a : ISSUE_CATEGORIES[ISSUE_CATEGORIES.length - 1];
+  }
+  var EXEMPTION_REASONS = [
+    { value: "disclosed_defect", label: "\u6D88\u8D39\u8005\u8D2D\u4E70\u65F6\u5DF2\u88AB\u4E66\u9762\u544A\u77E5\u5B58\u5728\u4E0D\u8FDD\u53CD\u6CD5\u5F8B\u3001\u6CD5\u89C4\u6216\u8005\u5F3A\u5236\u6027\u56FD\u5BB6\u6807\u51C6\u7684\u7455\u75B5", article: "\u7B2C\u4E09\u5341\u4E8C\u6761\u7B2C\u4E00\u9879" },
+    { value: "no_maintenance", label: "\u6D88\u8D39\u8005\u672A\u6309\u7167\u4F7F\u7528\u8BF4\u660E\u4E66\u6216\u8005\u4E09\u5305\u51ED\u8BC1\u8981\u6C42\uFF0C\u4F7F\u7528\u3001\u7EF4\u62A4\u3001\u4FDD\u517B\u8F66\u8F86\u800C\u9020\u6210\u7684\u635F\u574F", article: "\u7B2C\u4E09\u5341\u4E8C\u6761\u7B2C\u4E8C\u9879" },
+    { value: "modified", label: "\u4F7F\u7528\u8BF4\u660E\u4E66\u660E\u793A\u4E0D\u5F97\u6539\u88C5\u3001\u8C03\u6574\u3001\u62C6\u5378\uFF0C\u4F46\u6D88\u8D39\u8005\u4ECD\u7136\u6539\u88C5\u3001\u8C03\u6574\u3001\u62C6\u5378\u800C\u9020\u6210\u7684\u635F\u574F", article: "\u7B2C\u4E09\u5341\u4E8C\u6761\u7B2C\u4E09\u9879" },
+    { value: "improper_handling", label: "\u53D1\u751F\u8D28\u91CF\u95EE\u9898\uFF0C\u6D88\u8D39\u8005\u81EA\u884C\u5904\u7F6E\u4E0D\u5F53\u800C\u9020\u6210\u7684\u635F\u574F", article: "\u7B2C\u4E09\u5341\u4E8C\u6761\u7B2C\u56DB\u9879" },
+    { value: "force_majeure", label: "\u56E0\u4E0D\u53EF\u6297\u529B\u9020\u6210\u7684\u635F\u574F", article: "\u7B2C\u4E09\u5341\u4E8C\u6761\u7B2C\u4E94\u9879" }
+  ];
+  function getExemptionReason(value) {
+    return EXEMPTION_REASONS.find((item) => item.value === value);
+  }
+  var REPLACEMENT_STOCK_OPTIONS = [
+    { value: "same_model", label: "\u6709\u540C\u54C1\u724C\u540C\u578B\u53F7\u8F66\u8F86" },
+    { value: "lower_config", label: "\u65E0\u540C\u54C1\u724C\u540C\u578B\u53F7\uFF0C\u4F46\u6709\u4E0D\u4F4E\u4E8E\u539F\u8F66\u914D\u7F6E\u7684\u8F66\u8F86" },
+    { value: "none", label: "\u6682\u65E0\u53EF\u66F4\u6362\u8F66\u8F86" }
+  ];
+  var CLAUSES = {
+    art9: {
+      article: "\u7B2C\u4E5D\u6761",
+      title: "\u4E09\u5305\u51ED\u8BC1\u5E94\u5F53\u8F7D\u660E\u7684\u5185\u5BB9",
+      quote: "\u4E09\u5305\u51ED\u8BC1\u5E94\u5F53\u5305\u62EC\u4E0B\u5217\u5185\u5BB9\uFF1A\u2026\u2026\uFF08\u4E09\uFF09\u9500\u552E\u8005\u7684\u540D\u79F0\u3001\u5730\u5740\u3001\u90AE\u653F\u7F16\u7801\u3001\u5BA2\u670D\u7535\u8BDD\u3001\u5F00\u5177\u8D2D\u8F66\u53D1\u7968\u7684\u65E5\u671F\u3001\u4EA4\u4ED8\u8F66\u8F86\u7684\u65E5\u671F\uFF1B\u2026\u2026\uFF08\u4E94\uFF09\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u7684\u4E09\u5305\u6761\u6B3E\u3001\u5305\u4FEE\u671F\u3001\u4E09\u5305\u6709\u6548\u671F\u3001\u4F7F\u7528\u8865\u507F\u7CFB\u6570\uFF1B\u2026\u2026",
+      effect: "\u6D88\u8D39\u8005\u8D2D\u8F66\u65F6\u5E94\u53D6\u5F97\u4E09\u5305\u51ED\u8BC1\uFF0C\u6838\u5BF9\u53D1\u7968\u65E5\u671F\u3001\u4EA4\u4ED8\u65E5\u671F\u4E0E\u4F7F\u7528\u8865\u507F\u7CFB\u6570 n\u3002"
+    },
+    art15: {
+      article: "\u7B2C\u5341\u4E94\u6761",
+      title: "\u4E0D\u80FD\u5B89\u5168\u884C\u9A76\u65F6\u7684\u514D\u8D39\u54A8\u8BE2\u3001\u73B0\u573A\u670D\u52A1\u4E0E\u62D6\u8FD0",
+      quote: "\u5305\u4FEE\u671F\u5185\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u56E0\u8D28\u91CF\u95EE\u9898\u4E0D\u80FD\u5B89\u5168\u884C\u9A76\u7684\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u63D0\u4F9B\u514D\u8D39\u4FEE\u7406\u54A8\u8BE2\u670D\u52A1\uFF1B\u54A8\u8BE2\u670D\u52A1\u65E0\u6CD5\u89E3\u51B3\u7684\uFF0C\u5E94\u5F53\u5F00\u5C55\u73B0\u573A\u670D\u52A1\uFF0C\u5E76\u627F\u62C5\u5FC5\u8981\u7684\u8F66\u8F86\u62D6\u8FD0\u8D39\u7528\u3002",
+      effect: "\u5305\u4FEE\u671F\u5185\u56E0\u8D28\u91CF\u95EE\u9898\u4E0D\u80FD\u5B89\u5168\u884C\u9A76\u7684\uFF0C\u4FEE\u7406\u8005\u5E94\u63D0\u4F9B\u514D\u8D39\u54A8\u8BE2\u4E0E\u73B0\u573A\u670D\u52A1\uFF0C\u5E76\u627F\u62C5\u5FC5\u8981\u62D6\u8FD0\u8D39\u7528\u3002"
+    },
+    art17: {
+      article: "\u7B2C\u5341\u4E03\u6761",
+      title: "\u4FEE\u7406\u8BB0\u5F55\u5B58\u6863\u4E0E\u63D0\u4F9B\u4E49\u52A1",
+      quote: "\u4FEE\u7406\u8BB0\u5F55\u5E94\u5F53\u5305\u62EC\u9001\u4FEE\u65F6\u95F4\u3001\u884C\u9A76\u91CC\u7A0B\u3001\u6D88\u8D39\u8005\u8D28\u91CF\u95EE\u9898\u9648\u8FF0\u3001\u68C0\u67E5\u7ED3\u679C\u3001\u4FEE\u7406\u9879\u76EE\u3001\u66F4\u6362\u7684\u96F6\u90E8\u4EF6\u540D\u79F0\u548C\u7F16\u53F7\u3001\u6750\u6599\u8D39\u3001\u5DE5\u65F6\u53CA\u5DE5\u65F6\u8D39\u3001\u8F66\u8F86\u62D6\u8FD0\u8D39\u7528\u3001\u63D0\u4F9B\u5907\u7528\u8F66\u6216\u8005\u4EA4\u901A\u8D39\u7528\u8865\u507F\u7684\u60C5\u51B5\u3001\u4EA4\u8F66\u65F6\u95F4\u3001\u4FEE\u7406\u8005\u548C\u6D88\u8D39\u8005\u7B7E\u540D\u6216\u8005\u76D6\u7AE0\u7B49\u4FE1\u606F\uFF0C\u5E76\u63D0\u4F9B\u7ED9\u6D88\u8D39\u8005\u4E00\u4EFD\u3002",
+      effect: "\u4FEE\u7406\u8005\u5E94\u5EFA\u7ACB\u4FEE\u7406\u8BB0\u5F55\u5E76\u5B58\u6863\u4E0D\u5C11\u4E8E 6 \u5E74\uFF0C\u540C\u65F6\u63D0\u4F9B\u7ED9\u6D88\u8D39\u8005\u4E00\u4EFD\u3002"
+    },
+    art18: {
+      article: "\u7B2C\u5341\u516B\u6761",
+      title: "\u4E09\u5305\u6709\u6548\u671F\u4E0E\u5305\u4FEE\u671F",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u7684\u4E09\u5305\u6709\u6548\u671F\u4E0D\u5F97\u4F4E\u4E8E2\u5E74\u6216\u8005\u884C\u9A76\u91CC\u7A0B50,000\u516C\u91CC\uFF0C\u4EE5\u5148\u5230\u8005\u4E3A\u51C6\uFF1B\u5305\u4FEE\u671F\u4E0D\u5F97\u4F4E\u4E8E3\u5E74\u6216\u8005\u884C\u9A76\u91CC\u7A0B60,000\u516C\u91CC\uFF0C\u4EE5\u5148\u5230\u8005\u4E3A\u51C6\u3002\u4E09\u5305\u6709\u6548\u671F\u548C\u5305\u4FEE\u671F\u81EA\u9500\u552E\u8005\u5F00\u5177\u8D2D\u8F66\u53D1\u7968\u4E4B\u65E5\u8D77\u8BA1\u7B97\uFF1B\u5F00\u5177\u8D2D\u8F66\u53D1\u7968\u65E5\u671F\u4E0E\u4EA4\u4ED8\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u65E5\u671F\u4E0D\u4E00\u81F4\u7684\uFF0C\u81EA\u4EA4\u4ED8\u4E4B\u65E5\u8D77\u8BA1\u7B97\u3002",
+      effect: "\u4E09\u5305\u6709\u6548\u671F 2 \u5E74/50,000 \u516C\u91CC\uFF0C\u5305\u4FEE\u671F 3 \u5E74/60,000 \u516C\u91CC\uFF0C\u5747\u4EE5\u5148\u5230\u8005\u4E3A\u51C6\uFF1B\u53D1\u7968\u65E5\u4E0E\u4EA4\u4ED8\u65E5\u4E0D\u4E00\u81F4\u7684\uFF0C\u81EA\u4EA4\u4ED8\u65E5\u8D77\u7B97\u3002"
+    },
+    art19: {
+      article: "\u7B2C\u5341\u4E5D\u6761",
+      title: "\u5305\u4FEE\u671F\u5185\u514D\u8D39\u4FEE\u7406",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u5728\u5305\u4FEE\u671F\u5185\u51FA\u73B0\u8D28\u91CF\u95EE\u9898\u6216\u8005\u6613\u635F\u8017\u96F6\u90E8\u4EF6\u5728\u5176\u8D28\u91CF\u4FDD\u8BC1\u671F\u5185\u51FA\u73B0\u8D28\u91CF\u95EE\u9898\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u4EE5\u51ED\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u4FEE\u7406\u8005\u514D\u8D39\u4FEE\u7406\uFF08\u5305\u62EC\u514D\u9664\u5DE5\u65F6\u8D39\u548C\u6750\u6599\u8D39\uFF09\u3002\u4FEE\u7406\u8005\u80FD\u591F\u901A\u8FC7\u67E5\u8BE2\u76F8\u5173\u4FE1\u606F\u7CFB\u7EDF\u7B49\u65B9\u5F0F\u6838\u5B9E\u8D2D\u4E70\u4FE1\u606F\u7684\uFF0C\u5E94\u5F53\u514D\u9664\u6D88\u8D39\u8005\u63D0\u4F9B\u4E09\u5305\u51ED\u8BC1\u7684\u4E49\u52A1\u3002",
+      effect: "\u5305\u4FEE\u671F\u5185\u51FA\u73B0\u8D28\u91CF\u95EE\u9898\uFF0C\u6D88\u8D39\u8005\u6709\u6743\u9009\u62E9\u4FEE\u7406\u8005\u514D\u8D39\u4FEE\u7406\uFF08\u514D\u9664\u5DE5\u65F6\u8D39\u548C\u6750\u6599\u8D39\uFF09\u3002"
+    },
+    art20: {
+      article: "\u7B2C\u4E8C\u5341\u6761",
+      title: "60 \u65E5/3000 \u516C\u91CC\u5185\u514D\u8D39\u66F4\u6362\u603B\u6210",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u81EA\u4E09\u5305\u6709\u6548\u671F\u8D77\u7B97\u4E4B\u65E5\u8D7760\u65E5\u5185\u6216\u8005\u884C\u9A76\u91CC\u7A0B3000\u516C\u91CC\u4E4B\u5185\uFF08\u4EE5\u5148\u5230\u8005\u4E3A\u51C6\uFF09\uFF0C\u56E0\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u7684\u4E3B\u8981\u96F6\u90E8\u4EF6\u51FA\u73B0\u8D28\u91CF\u95EE\u9898\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u4EE5\u51ED\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u66F4\u6362\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u3002\u4FEE\u7406\u8005\u5E94\u5F53\u514D\u8D39\u66F4\u6362\u3002",
+      effect: "\u8D77\u7B97 60 \u65E5\u5185\u6216 3000 \u516C\u91CC\u5185\uFF0C\u603B\u6210\u4E3B\u8981\u96F6\u90E8\u4EF6\u51FA\u8D28\u91CF\u95EE\u9898\u53EF\u514D\u8D39\u66F4\u6362\u8BE5\u603B\u6210\u3002"
+    },
+    art21: {
+      article: "\u7B2C\u4E8C\u5341\u4E00\u6761",
+      title: "\u5355\u6B21\u4FEE\u7406\u8D85 5 \u65E5\u7684\u5907\u7528\u8F66\u6216\u4EA4\u901A\u8D39\u8865\u507F",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u5728\u5305\u4FEE\u671F\u5185\u56E0\u8D28\u91CF\u95EE\u9898\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\u8D85\u8FC75\u65E5\uFF08\u5305\u62EC\u7B49\u5F85\u4FEE\u7406\u96F6\u90E8\u4EF6\u65F6\u95F4\uFF09\u7684\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u81EA\u7B2C6\u65E5\u8D77\u4E3A\u6D88\u8D39\u8005\u63D0\u4F9B\u5907\u7528\u8F66\uFF0C\u6216\u8005\u5411\u6D88\u8D39\u8005\u652F\u4ED8\u5408\u7406\u7684\u4EA4\u901A\u8D39\u7528\u8865\u507F\u3002\u7ECF\u8425\u8005\u4E0E\u6D88\u8D39\u8005\u53E6\u6709\u7EA6\u5B9A\u7684\uFF0C\u6309\u7167\u7EA6\u5B9A\u7684\u65B9\u5F0F\u4E88\u4EE5\u8865\u507F\u3002",
+      effect: "\u5355\u6B21\u4FEE\u7406\u8D85\u8FC7 5 \u65E5\u7684\uFF0C\u81EA\u7B2C 6 \u65E5\u8D77\u4FEE\u7406\u8005\u5E94\u63D0\u4F9B\u5907\u7528\u8F66\u6216\u652F\u4ED8\u5408\u7406\u7684\u4EA4\u901A\u8D39\u7528\u8865\u507F\u3002"
+    },
+    art22: {
+      article: "\u7B2C\u4E8C\u5341\u4E8C\u6761",
+      title: "\u8D77\u7B97 7 \u65E5\u5185\u9700\u6362\u603B\u6210\u6216\u4E3B\u8981\u96F6\u90E8\u4EF6\u7684\u6362\u8F66\u3001\u9000\u8D27",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u81EA\u4E09\u5305\u6709\u6548\u671F\u8D77\u7B97\u4E4B\u65E5\u8D777\u65E5\u5185\uFF0C\u56E0\u8D28\u91CF\u95EE\u9898\u9700\u8981\u66F4\u6362\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u6216\u8005\u5176\u4E3B\u8981\u96F6\u90E8\u4EF6\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u4EE5\u51ED\u8D2D\u8F66\u53D1\u7968\u3001\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u66F4\u6362\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6216\u8005\u9000\u8D27\u3002\u9500\u552E\u8005\u5E94\u5F53\u514D\u8D39\u66F4\u6362\u6216\u8005\u9000\u8D27\u3002",
+      effect: "\u8D77\u7B97 7 \u65E5\u5185\u9700\u8981\u66F4\u6362\u603B\u6210\u6216\u5176\u4E3B\u8981\u96F6\u90E8\u4EF6\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u9009\u62E9\u6362\u8F66\u6216\u9000\u8D27\uFF0C\u9500\u552E\u8005\u5E94\u514D\u8D39\u66F4\u6362\u6216\u9000\u8D27\u3002"
+    },
+    art23: {
+      article: "\u7B2C\u4E8C\u5341\u4E09\u6761",
+      title: "60 \u65E5/3000 \u516C\u91CC\u5185\u4E25\u91CD\u5B89\u5168\u6027\u80FD\u6545\u969C\u7684\u6362\u8F66\u3001\u9000\u8D27",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u81EA\u4E09\u5305\u6709\u6548\u671F\u8D77\u7B97\u4E4B\u65E5\u8D7760\u65E5\u5185\u6216\u8005\u884C\u9A76\u91CC\u7A0B3000\u516C\u91CC\u4E4B\u5185\uFF08\u4EE5\u5148\u5230\u8005\u4E3A\u51C6\uFF09\uFF0C\u56E0\u8D28\u91CF\u95EE\u9898\u51FA\u73B0\u8F6C\u5411\u7CFB\u7EDF\u5931\u6548\u3001\u5236\u52A8\u7CFB\u7EDF\u5931\u6548\u3001\u8F66\u8EAB\u5F00\u88C2\u3001\u71C3\u6CB9\u6CC4\u6F0F\u6216\u8005\u52A8\u529B\u84C4\u7535\u6C60\u8D77\u706B\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u4EE5\u51ED\u8D2D\u8F66\u53D1\u7968\u3001\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u66F4\u6362\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6216\u8005\u9000\u8D27\u3002\u9500\u552E\u8005\u5E94\u5F53\u514D\u8D39\u66F4\u6362\u6216\u8005\u9000\u8D27\u3002",
+      effect: "60 \u65E5/3000 \u516C\u91CC\u5185\u51FA\u73B0\u8F6C\u5411\u3001\u5236\u52A8\u5931\u6548\u3001\u8F66\u8EAB\u5F00\u88C2\u3001\u71C3\u6CB9\u6CC4\u6F0F\u6216\u52A8\u529B\u84C4\u7535\u6C60\u8D77\u706B\u7684\uFF0C\u53EF\u6362\u8F66\u6216\u9000\u8D27\u3002"
+    },
+    art24: {
+      article: "\u7B2C\u4E8C\u5341\u56DB\u6761",
+      title: "\u4E09\u5305\u6709\u6548\u671F\u5185\u5E94\u5F53\u6362\u8F66\u6216\u9000\u8D27\u7684\u56DB\u7C7B\u60C5\u5F62",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u5728\u4E09\u5305\u6709\u6548\u671F\u5185\u51FA\u73B0\u4E0B\u5217\u60C5\u5F62\u4E4B\u4E00\uFF0C\u6D88\u8D39\u8005\u51ED\u8D2D\u8F66\u53D1\u7968\u3001\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u66F4\u6362\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6216\u8005\u9000\u8D27\u7684\uFF0C\u9500\u552E\u8005\u5E94\u5F53\u66F4\u6362\u6216\u8005\u9000\u8D27\uFF1A\uFF08\u4E00\uFF09\u56E0\u4E25\u91CD\u5B89\u5168\u6027\u80FD\u6545\u969C\u7D2F\u8BA1\u8FDB\u884C2\u6B21\u4FEE\u7406\uFF0C\u4F46\u4ECD\u672A\u6392\u9664\u8BE5\u6545\u969C\u6216\u8005\u51FA\u73B0\u65B0\u7684\u4E25\u91CD\u5B89\u5168\u6027\u80FD\u6545\u969C\u7684\uFF1B\uFF08\u4E8C\uFF09\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u56E0\u5176\u8D28\u91CF\u95EE\u9898\u7D2F\u8BA1\u66F4\u63622\u6B21\uFF0C\u4ECD\u4E0D\u80FD\u6B63\u5E38\u4F7F\u7528\u7684\uFF1B\uFF08\u4E09\uFF09\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u3001\u8F6C\u5411\u7CFB\u7EDF\u3001\u5236\u52A8\u7CFB\u7EDF\u3001\u60AC\u67B6\u7CFB\u7EDF\u3001\u4F20\u52A8\u7CFB\u7EDF\u3001\u6C61\u67D3\u63A7\u5236\u88C5\u7F6E\u3001\u8F66\u8EAB\u7684\u540C\u4E00\u4E3B\u8981\u96F6\u90E8\u4EF6\u56E0\u5176\u8D28\u91CF\u95EE\u9898\u7D2F\u8BA1\u66F4\u63622\u6B21\uFF0C\u4ECD\u4E0D\u80FD\u6B63\u5E38\u4F7F\u7528\u7684\uFF1B\uFF08\u56DB\uFF09\u56E0\u8D28\u91CF\u95EE\u9898\u7D2F\u8BA1\u4FEE\u7406\u65F6\u95F4\u8D85\u8FC730\u65E5\uFF0C\u6216\u8005\u56E0\u540C\u4E00\u8D28\u91CF\u95EE\u9898\u7D2F\u8BA1\u4FEE\u7406\u8D85\u8FC74\u6B21\u7684\u3002\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u7684\u66F4\u6362\u6B21\u6570\u4E0E\u5176\u4E3B\u8981\u96F6\u90E8\u4EF6\u7684\u66F4\u6362\u6B21\u6570\u4E0D\u91CD\u590D\u8BA1\u7B97\u3002",
+      effect: "\u51FA\u73B0\u7B2C\u4E8C\u5341\u56DB\u6761\u6240\u5217\u56DB\u79CD\u60C5\u5F62\u4E4B\u4E00\u7684\uFF0C\u9500\u552E\u8005\u5E94\u5F53\u66F4\u6362\u8F66\u8F86\u6216\u9000\u8D27\u3002"
+    },
+    art25: {
+      article: "\u7B2C\u4E8C\u5341\u4E94\u6761",
+      title: "\u65E0\u540C\u54C1\u724C\u540C\u578B\u53F7\u65F6\u7684\u6362\u8F66\u4E0E\u9000\u8D27",
+      quote: "\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u7B26\u5408\u672C\u89C4\u5B9A\u89C4\u5B9A\u7684\u66F4\u6362\u6761\u4EF6\uFF0C\u9500\u552E\u8005\u65E0\u540C\u54C1\u724C\u540C\u578B\u53F7\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u7684\uFF0C\u5E94\u5F53\u5411\u6D88\u8D39\u8005\u66F4\u6362\u4E0D\u4F4E\u4E8E\u539F\u8F66\u914D\u7F6E\u7684\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u3002\u65E0\u4E0D\u4F4E\u4E8E\u539F\u8F66\u914D\u7F6E\u7684\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\uFF0C\u6D88\u8D39\u8005\u51ED\u8D2D\u8F66\u53D1\u7968\u3001\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u9000\u8D27\u7684\uFF0C\u9500\u552E\u8005\u5E94\u5F53\u9000\u8D27\u3002",
+      effect: "\u65E0\u540C\u54C1\u724C\u540C\u578B\u53F7\u8F66\u8F86\u65F6\u5E94\u66F4\u6362\u4E0D\u4F4E\u4E8E\u539F\u914D\u7F6E\u7684\u8F66\u8F86\uFF1B\u4ECD\u65E0\u8F66\u65F6\u6D88\u8D39\u8005\u53EF\u9009\u62E9\u9000\u8D27\u3002"
+    },
+    art26: {
+      article: "\u7B2C\u4E8C\u5341\u516D\u6761",
+      title: "\u6362\u8F66\u3001\u9000\u8D27\u65F6\u5E94\u8D54\u507F\u7684\u635F\u5931",
+      quote: "\u9500\u552E\u8005\u4E3A\u6D88\u8D39\u8005\u66F4\u6362\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6216\u8005\u9000\u8D27\uFF0C\u5E94\u5F53\u8D54\u507F\u6D88\u8D39\u8005\u4E0B\u5217\u635F\u5931\uFF1A\uFF08\u4E00\uFF09\u8F66\u8F86\u767B\u8BB0\u8D39\u7528\uFF1B\uFF08\u4E8C\uFF09\u9500\u552E\u8005\u6536\u53D6\u7684\u6263\u9664\u76F8\u5E94\u6298\u65E7\u540E\u7684\u52A0\u88C5\u3001\u88C5\u9970\u8D39\u7528\uFF1B\uFF08\u4E09\uFF09\u9500\u552E\u8005\u5411\u6D88\u8D39\u8005\u6536\u53D6\u7684\u76F8\u5173\u670D\u52A1\u8D39\u7528\u3002\u76F8\u5173\u7A0E\u8D39\u3001\u4FDD\u9669\u8D39\u6309\u7167\u56FD\u5BB6\u6709\u5173\u89C4\u5B9A\u6267\u884C\u3002",
+      effect: "\u6362\u8F66\u6216\u9000\u8D27\u65F6\uFF0C\u9500\u552E\u8005\u5E94\u8D54\u507F\u8F66\u8F86\u767B\u8BB0\u8D39\u3001\u6298\u65E7\u540E\u52A0\u88C5\u88C5\u9970\u8D39\u4E0E\u76F8\u5173\u670D\u52A1\u8D39\u3002"
+    },
+    art27: {
+      article: "\u7B2C\u4E8C\u5341\u4E03\u6761",
+      title: "\u4F7F\u7528\u8865\u507F\u8D39\u8BA1\u7B97\u65B9\u5F0F",
+      quote: "\u6D88\u8D39\u8005\u4F9D\u7167\u672C\u89C4\u5B9A\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u89C4\u5B9A\u66F4\u6362\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6216\u8005\u9000\u8D27\u7684\uFF0C\u5E94\u5F53\u5411\u9500\u552E\u8005\u652F\u4ED8\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u4F7F\u7528\u8865\u507F\u8D39\u3002\u8865\u507F\u8D39\u7684\u8BA1\u7B97\u65B9\u5F0F\u4E3A\uFF1A\u8865\u507F\u8D39=\u8F66\u4EF7\u6B3E\uFF08\u5143\uFF09\xD7\u884C\u9A76\u91CC\u7A0B\uFF08\u516C\u91CC\uFF09/1000\uFF08\u516C\u91CC\uFF09\xD7n\u3002\u4F7F\u7528\u8865\u507F\u7CFB\u6570n\u7531\u751F\u4EA7\u8005\u786E\u5B9A\u5E76\u660E\u793A\u5728\u4E09\u5305\u51ED\u8BC1\u4E0A\u3002\u4F7F\u7528\u8865\u507F\u7CFB\u6570n\u4E0D\u5F97\u9AD8\u4E8E0.5%\u3002",
+      effect: "\u4F9D\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u6362\u8F66\u6216\u9000\u8D27\u7684\uFF0C\u6D88\u8D39\u8005\u9700\u652F\u4ED8\u4F7F\u7528\u8865\u507F\u8D39\uFF0C\u7CFB\u6570 n \u7531\u751F\u4EA7\u8005\u5728\u4E09\u5305\u51ED\u8BC1\u660E\u793A\u4E14\u4E0D\u5F97\u9AD8\u4E8E 0.5%\u3002"
+    },
+    art28: {
+      article: "\u7B2C\u4E8C\u5341\u516B\u6761",
+      title: "\u7B54\u590D\u4E0E\u5B8C\u6210\u66F4\u6362\u3001\u9000\u8D27\u7684\u65F6\u9650",
+      quote: "\u4E09\u5305\u6709\u6548\u671F\u5185\u9500\u552E\u8005\u6536\u5230\u6D88\u8D39\u8005\u63D0\u51FA\u7684\u66F4\u6362\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6216\u8005\u9000\u8D27\u8981\u6C42\u7684\uFF0C\u5E94\u5F53\u81EA\u6536\u5230\u76F8\u5173\u8981\u6C42\u4E4B\u65E5\u8D7710\u4E2A\u5DE5\u4F5C\u65E5\u5185\u5411\u6D88\u8D39\u8005\u4F5C\u51FA\u7B54\u590D\u3002\u4E0D\u7B26\u5408\u66F4\u6362\u6216\u8005\u9000\u8D27\u6761\u4EF6\u7684\uFF0C\u5E94\u5F53\u5728\u7B54\u590D\u4E2D\u8BF4\u660E\u7406\u7531\u3002\u7B26\u5408\u66F4\u6362\u6216\u8005\u9000\u8D27\u6761\u4EF6\u7684\uFF0C\u9500\u552E\u8005\u5E94\u5F53\u81EA\u6D88\u8D39\u8005\u63D0\u51FA\u66F4\u6362\u6216\u8005\u9000\u8D27\u8981\u6C42\u4E4B\u65E5\u8D7720\u4E2A\u5DE5\u4F5C\u65E5\u5185\u4E3A\u6D88\u8D39\u8005\u5B8C\u6210\u66F4\u6362\u6216\u8005\u9000\u8D27\uFF0C\u5E76\u51FA\u5177\u6362\u8F66\u8BC1\u660E\u6216\u8005\u9000\u8F66\u8BC1\u660E\uFF1B20\u4E2A\u5DE5\u4F5C\u65E5\u5185\u4E0D\u80FD\u5B8C\u6210\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u66F4\u6362\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u4EE5\u8981\u6C42\u9000\u8D27\uFF0C\u4F46\u56E0\u6D88\u8D39\u8005\u539F\u56E0\u9020\u6210\u7684\u5EF6\u8FDF\u9664\u5916\u3002",
+      effect: "\u9500\u552E\u8005 10 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u7B54\u590D\uFF0C20 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u5B8C\u6210\u6362\u8F66\u6216\u9000\u8D27\u5E76\u51FA\u5177\u8BC1\u660E\u3002"
+    },
+    art29: {
+      article: "\u7B2C\u4E8C\u5341\u4E5D\u6761",
+      title: "\u6362\u8F66\u540E\u4E09\u5305\u91CD\u65B0\u8BA1\u7B97",
+      quote: "\u6309\u7167\u672C\u89C4\u5B9A\u66F4\u6362\u7684\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\uFF0C\u5176\u4E09\u5305\u6709\u6548\u671F\u548C\u5305\u4FEE\u671F\u81EA\u66F4\u6362\u4E4B\u65E5\u8D77\u91CD\u65B0\u8BA1\u7B97\u3002",
+      effect: "\u4E09\u5305\u6362\u9000\u8F66\u7684\u65B0\u8F66\uFF0C\u4E09\u5305\u6709\u6548\u671F\u4E0E\u5305\u4FEE\u671F\u81EA\u66F4\u6362\u4E4B\u65E5\u8D77\u91CD\u65B0\u8BA1\u7B97\u3002"
+    },
+    art32: {
+      article: "\u7B2C\u4E09\u5341\u4E8C\u6761",
+      title: "\u53EF\u4EE5\u514D\u9664\u4E09\u5305\u8D23\u4EFB\u7684\u4E94\u79CD\u60C5\u5F62",
+      quote: "\u5305\u4FEE\u671F\u5185\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u6709\u4E0B\u5217\u60C5\u5F62\u4E4B\u4E00\u7684\uFF0C\u53EF\u4EE5\u514D\u9664\u7ECF\u8425\u8005\u5BF9\u4E0B\u5217\u8D28\u91CF\u95EE\u9898\u627F\u62C5\u7684\u4E09\u5305\u8D23\u4EFB:\uFF08\u4E00\uFF09\u6D88\u8D39\u8005\u8D2D\u4E70\u65F6\u5DF2\u7ECF\u88AB\u4E66\u9762\u544A\u77E5\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u5B58\u5728\u4E0D\u8FDD\u53CD\u6CD5\u5F8B\u3001\u6CD5\u89C4\u6216\u8005\u5F3A\u5236\u6027\u56FD\u5BB6\u6807\u51C6\u7684\u7455\u75B5\uFF1B\uFF08\u4E8C\uFF09\u6D88\u8D39\u8005\u672A\u6309\u7167\u4F7F\u7528\u8BF4\u660E\u4E66\u6216\u8005\u4E09\u5305\u51ED\u8BC1\u8981\u6C42\uFF0C\u4F7F\u7528\u3001\u7EF4\u62A4\u3001\u4FDD\u517B\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u800C\u9020\u6210\u7684\u635F\u574F\uFF1B\uFF08\u4E09\uFF09\u4F7F\u7528\u8BF4\u660E\u4E66\u660E\u793A\u4E0D\u5F97\u5BF9\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u8FDB\u884C\u6539\u88C5\u3001\u8C03\u6574\u3001\u62C6\u5378\uFF0C\u4F46\u6D88\u8D39\u8005\u4ECD\u7136\u6539\u88C5\u3001\u8C03\u6574\u3001\u62C6\u5378\u800C\u9020\u6210\u7684\u635F\u574F\uFF1B\uFF08\u56DB\uFF09\u53D1\u751F\u8D28\u91CF\u95EE\u9898\uFF0C\u6D88\u8D39\u8005\u81EA\u884C\u5904\u7F6E\u4E0D\u5F53\u800C\u9020\u6210\u7684\u635F\u574F\uFF1B\uFF08\u4E94\uFF09\u56E0\u4E0D\u53EF\u6297\u529B\u9020\u6210\u7684\u635F\u574F\u3002\u7ECF\u8425\u8005\u4E0D\u5F97\u9650\u5236\u6D88\u8D39\u8005\u81EA\u4E3B\u9009\u62E9\u5BF9\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u7EF4\u62A4\u3001\u4FDD\u517B\u7684\u4F01\u4E1A\uFF0C\u5E76\u5C06\u5176\u4F5C\u4E3A\u62D2\u7EDD\u627F\u62C5\u4E09\u5305\u8D23\u4EFB\u7684\u7406\u7531\u3002",
+      effect: "\u5B58\u5728\u6240\u5217\u60C5\u5F62\u5E76\u786E\u5B9E\u9020\u6210\u8BE5\u635F\u574F\u7684\uFF0C\u53EF\u4EE5\u514D\u9664\u76F8\u5E94\u8D28\u91CF\u95EE\u9898\u7684\u4E09\u5305\u8D23\u4EFB\u3002"
+    },
+    art34: {
+      article: "\u7B2C\u4E09\u5341\u56DB\u6761",
+      title: "\u4E09\u5305\u8D23\u4EFB\u4E89\u8BAE\u7684\u89E3\u51B3\u9014\u5F84",
+      quote: "\u53D1\u751F\u4E09\u5305\u8D23\u4EFB\u4E89\u8BAE\uFF0C\u53EF\u4EE5\u901A\u8FC7\u4E0B\u5217\u9014\u5F84\u89E3\u51B3\uFF1A\uFF08\u4E00\uFF09\u534F\u5546\u548C\u89E3\uFF1B\uFF08\u4E8C\uFF09\u8BF7\u6C42\u6D88\u8D39\u8005\u534F\u4F1A\u6216\u8005\u4F9D\u6CD5\u6210\u7ACB\u7684\u5176\u4ED6\u8C03\u89E3\u7EC4\u7EC7\u8C03\u89E3\uFF1B\uFF08\u4E09\uFF09\u5411\u5E02\u573A\u76D1\u7763\u7BA1\u7406\u90E8\u95E8\u7B49\u6709\u5173\u884C\u653F\u673A\u5173\u6295\u8BC9\uFF1B\uFF08\u56DB\uFF09\u6839\u636E\u5F53\u4E8B\u4EBA\u8FBE\u6210\u7684\u4EF2\u88C1\u534F\u8BAE\u63D0\u8BF7\u4EF2\u88C1\u673A\u6784\u4EF2\u88C1\uFF1B\uFF08\u4E94\uFF09\u5411\u4EBA\u6C11\u6CD5\u9662\u63D0\u8D77\u8BC9\u8BBC\u3002",
+      effect: "\u53D1\u751F\u4E89\u8BAE\u53EF\u534F\u5546\u3001\u8C03\u89E3\u3001\u6295\u8BC9\u3001\u4EF2\u88C1\u6216\u8BC9\u8BBC\u3002"
+    },
+    art40: {
+      article: "\u7B2C\u56DB\u5341\u6761",
+      title: "\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\u4E0E\u7D2F\u8BA1\u4FEE\u7406\u65F6\u95F4\u7684\u8BA1\u7B97\u53E3\u5F84",
+      quote: "\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\uFF0C\u6307\u81EA\u6D88\u8D39\u8005\u4E0E\u4FEE\u7406\u8005\u786E\u5B9A\u4FEE\u7406\u4E4B\u65F6\u81F3\u5B8C\u6210\u4FEE\u7406\u4E4B\u65F6\u3002\u4EE5\u5C0F\u65F6\u8BA1\u7B97\uFF0C\u6BCF\u6EE124\u5C0F\u65F6\uFF0C\u4E3A1\u65E5\uFF1B\u4F59\u4E0B\u65F6\u95F4\u4E0D\u8DB324\u5C0F\u65F6\u7684\uFF0C\u4EE51\u65E5\u8BA1\u3002\u7D2F\u8BA1\u4FEE\u7406\u65F6\u95F4\uFF0C\u6307\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\u7D2F\u52A0\u4E4B\u548C\u3002",
+      effect: "\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\u6BCF\u6EE1 24 \u5C0F\u65F6\u8BA1 1 \u65E5\uFF0C\u7D2F\u8BA1\u4FEE\u7406\u65F6\u95F4\u4E3A\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\u7D2F\u52A0\u3002"
+    }
+  };
+  var VERDICT_LEVEL_META = {
+    exchange_or_return: { label: "\u53EF\u6362\u8F66\u6216\u9000\u8D27", tone: "red" },
+    free_assembly: { label: "\u53EF\u514D\u8D39\u66F4\u6362\u603B\u6210", tone: "orange" },
+    free_repair: { label: "\u53EF\u514D\u8D39\u4FEE\u7406", tone: "green" },
+    out_of_period: { label: "\u5DF2\u8D85\u51FA\u4E09\u5305\u4E0E\u5305\u4FEE\u671F\u9650", tone: "grey" },
+    exempt: { label: "\u5B58\u5728\u53EF\u514D\u9664\u4E09\u5305\u8D23\u4EFB\u7684\u60C5\u5F62", tone: "grey" },
+    need_more_info: { label: "\u9700\u8865\u5145\u4FE1\u606F\u540E\u518D\u5224\u5B9A", tone: "grey" }
+  };
+  var DISCLAIMER = "\u672C\u5DE5\u5177\u4F9D\u636E\u300A\u5BB6\u7528\u6C7D\u8F66\u4EA7\u54C1\u4FEE\u7406\u66F4\u6362\u9000\u8D27\u8D23\u4EFB\u89C4\u5B9A\u300B\uFF08\u56FD\u5BB6\u5E02\u573A\u76D1\u7763\u7BA1\u7406\u603B\u5C40\u4EE4\u7B2C43\u53F7\uFF09\u4F5C\u6761\u6B3E\u6307\u5F15\uFF0C\u8F93\u51FA\u4E3A\u8F85\u52A9\u5224\u65AD\uFF0C\u4E0D\u6784\u6210\u6CD5\u5F8B\u610F\u89C1\uFF0C\u4E5F\u4E0D\u66FF\u4EE3\u7ECF\u8425\u8005\u4E0E\u6D88\u8D39\u8005\u534F\u5546\u3001\u4E3B\u7BA1\u90E8\u95E8\u8BA4\u5B9A\u6216\u53F8\u6CD5\u7A0B\u5E8F\u3002\u5B9E\u9645\u4E09\u5305\u671F\u9650\u4EE5\u4E09\u5305\u51ED\u8BC1\u8F7D\u660E\u4E3A\u51C6\uFF0C\u4F7F\u7528\u8865\u507F\u7CFB\u6570 n \u4EE5\u751F\u4EA7\u8005\u660E\u793A\u503C\u4E3A\u51C6\u3002";
+  function parseDate(value) {
+    const normalized = value.length > 10 ? value.slice(0, 10) : value;
+    const time = /* @__PURE__ */ new Date(`${normalized}T00:00:00Z`);
+    if (Number.isNaN(time.getTime())) {
+      throw new Error(`\u65E5\u671F\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${value}`);
+    }
+    return time;
+  }
+  function toDateString(value) {
+    return value.toISOString().slice(0, 10);
+  }
+  function addYears(value, years) {
+    const result = new Date(value.getTime());
+    result.setUTCFullYear(result.getUTCFullYear() + years);
+    return result;
+  }
+  function diffDays(from, to) {
+    return Math.round((to.getTime() - from.getTime()) / 864e5);
+  }
+  function round2(value) {
+    return Math.round(value * 100) / 100;
+  }
+  function resolveStartDate(purchaseDate, deliveryDate) {
+    if (deliveryDate && deliveryDate !== purchaseDate) {
+      return { date: deliveryDate, basis: "\u8D2D\u8F66\u53D1\u7968\u65E5\u671F\u4E0E\u4EA4\u4ED8\u65E5\u671F\u4E0D\u4E00\u81F4\uFF0C\u81EA\u4EA4\u4ED8\u4E4B\u65E5\u8D77\u8BA1\u7B97\uFF08\u7B2C\u5341\u516B\u6761\uFF09" };
+    }
+    return { date: purchaseDate, basis: "\u81EA\u9500\u552E\u8005\u5F00\u5177\u8D2D\u8F66\u53D1\u7968\u4E4B\u65E5\u8D77\u8BA1\u7B97\uFF08\u7B2C\u5341\u516B\u6761\uFF09" };
+  }
+  function hit(key, reason) {
+    const clause = CLAUSES[key];
+    return {
+      article: clause.article,
+      title: clause.title,
+      quote: clause.quote,
+      effect: clause.effect,
+      reason
+    };
+  }
+  function evaluateSanbao(input) {
+    var _a, _b;
+    const todayStr = (_a = input.today) != null ? _a : toDateString(/* @__PURE__ */ new Date());
+    const today = parseDate(todayStr);
+    const start = resolveStartDate(input.purchaseDate, input.deliveryDate);
+    const startDate = parseDate(start.date);
+    const sanbaoValidUntilDate = addYears(startDate, SANBAO_VALID_YEARS);
+    const warrantyValidUntilDate = addYears(startDate, WARRANTY_YEARS);
+    const daysSinceStart = diffDays(startDate, today);
+    const mileage = input.mileage;
+    const inSanbaoPeriod = today.getTime() <= sanbaoValidUntilDate.getTime() && mileage <= SANBAO_VALID_KM;
+    const inWarrantyPeriod = today.getTime() <= warrantyValidUntilDate.getTime() && mileage <= WARRANTY_KM;
+    const within60Days3000Km = daysSinceStart <= EARLY_PERIOD_DAYS && mileage <= EARLY_PERIOD_KM;
+    const within7Days = daysSinceStart <= EARLY_REPLACE_DAYS && daysSinceStart >= 0;
+    const deadlines = {
+      startDate: start.date,
+      startDateBasis: start.basis,
+      sanbaoValidUntilDate: toDateString(sanbaoValidUntilDate),
+      sanbaoValidUntilMileage: SANBAO_VALID_KM,
+      warrantyValidUntilDate: toDateString(warrantyValidUntilDate),
+      warrantyValidUntilMileage: WARRANTY_KM,
+      inSanbaoPeriod,
+      inWarrantyPeriod,
+      daysSinceStart,
+      sanbaoDaysLeft: diffDays(today, sanbaoValidUntilDate),
+      warrantyDaysLeft: diffDays(today, warrantyValidUntilDate),
+      sanbaoKmLeft: SANBAO_VALID_KM - mileage,
+      warrantyKmLeft: WARRANTY_KM - mileage,
+      within7Days,
+      within60Days3000Km
+    };
+    const category = getIssueCategory(input.issueCategory);
+    const matched = [];
+    const related = [];
+    const actions = [];
+    if (within60Days3000Km && category.isArt23) {
+      matched.push(
+        hit(
+          "art23",
+          `\u6545\u969C\u7C7B\u522B\u4E3A\u300C${category.label}\u300D\uFF0C\u4E14\u8F66\u8F86\u5904\u4E8E\u8D77\u7B97\u8D77 ${EARLY_PERIOD_DAYS} \u65E5\u5185 / ${EARLY_PERIOD_KM} \u516C\u91CC\u5185\uFF08\u5F53\u524D\u7B2C ${daysSinceStart} \u65E5\u3001${mileage} \u516C\u91CC\uFF09\u3002`
+        )
+      );
+    }
+    if (within7Days && input.replaceAssembly) {
+      matched.push(
+        hit(
+          "art22",
+          `\u8F66\u8F86\u5904\u4E8E\u8D77\u7B97\u8D77 ${EARLY_REPLACE_DAYS} \u65E5\u5185\uFF08\u5F53\u524D\u7B2C ${daysSinceStart} \u65E5\uFF09\uFF0C\u4E14\u6545\u969C\u9700\u8981\u66F4\u6362\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u6216\u5176\u4E3B\u8981\u96F6\u90E8\u4EF6\u3002`
+        )
+      );
+    }
+    if (inSanbaoPeriod) {
+      if (input.severeRepairCount >= 2) {
+        matched.push(
+          hit("art24", `\u4E25\u91CD\u5B89\u5168\u6027\u80FD\u6545\u969C\u7D2F\u8BA1\u4FEE\u7406\u5DF2\u8FBE ${input.severeRepairCount} \u6B21\uFF08\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u7B2C\u4E00\u9879\uFF09\u3002`)
+        );
+      }
+      if (input.assemblyReplaceCount >= 2) {
+        matched.push(
+          hit("art24", `\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u3001\u884C\u9A76\u9A71\u52A8\u7535\u673A\u7D2F\u8BA1\u66F4\u6362\u5DF2\u8FBE ${input.assemblyReplaceCount} \u6B21\u4ECD\u4E0D\u80FD\u6B63\u5E38\u4F7F\u7528\uFF08\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u7B2C\u4E8C\u9879\uFF09\u3002`)
+        );
+      }
+      if (input.partReplaceCount >= 2 && category.inArt24PartList) {
+        matched.push(
+          hit("art24", `\u540C\u4E00\u4E3B\u8981\u96F6\u90E8\u4EF6\uFF08${category.label}\uFF09\u7D2F\u8BA1\u66F4\u6362\u5DF2\u8FBE ${input.partReplaceCount} \u6B21\u4ECD\u4E0D\u80FD\u6B63\u5E38\u4F7F\u7528\uFF08\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u7B2C\u4E09\u9879\uFF09\u3002`)
+        );
+      }
+      if (input.totalRepairDays > 30) {
+        matched.push(
+          hit("art24", `\u56E0\u8D28\u91CF\u95EE\u9898\u7D2F\u8BA1\u4FEE\u7406\u65F6\u95F4 ${input.totalRepairDays} \u65E5\uFF0C\u5DF2\u8D85\u8FC7 30 \u65E5\uFF08\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u7B2C\u56DB\u9879\uFF09\u3002`)
+        );
+      }
+      if (input.sameIssueRepairCount > 4) {
+        matched.push(
+          hit("art24", `\u540C\u4E00\u8D28\u91CF\u95EE\u9898\u7D2F\u8BA1\u4FEE\u7406\u5DF2\u8FBE ${input.sameIssueRepairCount} \u6B21\uFF0C\u5DF2\u8D85\u8FC7 4 \u6B21\uFF08\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u7B2C\u56DB\u9879\uFF09\u3002`)
+        );
+      }
+    }
+    if (within60Days3000Km && category.isAssembly && input.isMajorPart) {
+      matched.push(
+        hit(
+          "art20",
+          `\u6545\u969C\u6D89\u53CA${category.label}\u7684\u4E3B\u8981\u96F6\u90E8\u4EF6\uFF0C\u4E14\u8F66\u8F86\u5904\u4E8E\u8D77\u7B97\u8D77 ${EARLY_PERIOD_DAYS} \u65E5\u5185 / ${EARLY_PERIOD_KM} \u516C\u91CC\u5185\uFF08\u5F53\u524D\u7B2C ${daysSinceStart} \u65E5\u3001${mileage} \u516C\u91CC\uFF09\u3002`
+        )
+      );
+    }
+    if (inWarrantyPeriod) {
+      matched.push(
+        hit(
+          "art19",
+          category.group === "consumable" ? `\u8F66\u8F86\u4ECD\u5728\u5305\u4FEE\u671F\u5185\uFF1B\u6613\u635F\u8017\u96F6\u90E8\u4EF6\u5728\u5176\u8D28\u91CF\u4FDD\u8BC1\u671F\u5185\u51FA\u73B0\u8D28\u91CF\u95EE\u9898\u7684\uFF0C\u540C\u6837\u53EF\u4EE5\u514D\u8D39\u4FEE\u7406\uFF08\u8D28\u91CF\u4FDD\u8BC1\u671F\u4EE5\u4E09\u5305\u51ED\u8BC1\u8F7D\u660E\u4E3A\u51C6\uFF09\u3002` : `\u8F66\u8F86\u4ECD\u5728\u5305\u4FEE\u671F\u5185\uFF08\u622A\u81F3 ${deadlines.warrantyValidUntilDate} \u6216 ${WARRANTY_KM} \u516C\u91CC\uFF0C\u4EE5\u5148\u5230\u8005\u4E3A\u51C6\uFF09\uFF1B\u524D\u63D0\u662F\u8BE5\u6545\u969C\u5C5E\u4E8E\u300A\u89C4\u5B9A\u300B\u7B2C\u56DB\u5341\u6761\u6240\u79F0\u7684\u300C\u8D28\u91CF\u95EE\u9898\u300D\u3002`
+        )
+      );
+    }
+    const art24Matched = matched.some((item) => item.article === "\u7B2C\u4E8C\u5341\u56DB\u6761");
+    const art22Matched = matched.some((item) => item.article === "\u7B2C\u4E8C\u5341\u4E8C\u6761");
+    const art23Matched = matched.some((item) => item.article === "\u7B2C\u4E8C\u5341\u4E09\u6761");
+    const art20Matched = matched.some((item) => item.article === "\u7B2C\u4E8C\u5341\u6761");
+    const art19Matched = matched.some((item) => item.article === "\u7B2C\u5341\u4E5D\u6761");
+    let level = "need_more_info";
+    if (art24Matched || art22Matched || art23Matched) {
+      level = "exchange_or_return";
+    } else if (art20Matched) {
+      level = "free_assembly";
+    } else if (art19Matched) {
+      level = "free_repair";
+    } else if (!inSanbaoPeriod) {
+      level = "out_of_period";
+      matched.push(
+        hit(
+          "art18",
+          `\u8F66\u8F86\u5DF2\u4E8E ${deadlines.sanbaoValidUntilDate} \u6EE1 2 \u5E74\u6216\u884C\u9A76\u91CC\u7A0B\u5DF2\u8FBE ${mileage} \u516C\u91CC\uFF08\u4E0A\u9650 ${SANBAO_VALID_KM} \u516C\u91CC\uFF09\uFF0C\u5DF2\u8D85\u51FA\u4E09\u5305\u6709\u6548\u671F\u3002`
+        )
+      );
+    }
+    const exemptions = input.exemptions.map((value) => getExemptionReason(value)).filter((item) => Boolean(item)).map((item) => ({ value: item.value, label: item.label, article: item.article }));
+    if (exemptions.length > 0) {
+      const normalPath = matched;
+      matched.length = 0;
+      matched.push(
+        hit("art32", `\u5DF2\u52FE\u9009 ${exemptions.length} \u9879\u514D\u8D23\u60C5\u5F62\uFF08${exemptions.map((item) => item.article).join("\u3001")}\uFF09\uFF0C\u9700\u6838\u5B9E\u8BE5\u8D28\u91CF\u95EE\u9898\u662F\u5426\u786E\u7531\u6240\u5217\u60C5\u5F62\u9020\u6210\u3002`)
+      );
+      related.push(...normalPath);
+      level = "exempt";
+    }
+    const canExchange = art24Matched || art22Matched || art23Matched;
+    if (canExchange) {
+      if (input.replacementStock === "same_model") {
+        related.push(hit("art25", "\u9500\u552E\u8005\u6709\u540C\u54C1\u724C\u540C\u578B\u53F7\u8F66\u8F86\uFF0C\u5E94\u5F53\u76F4\u63A5\u66F4\u6362\u540C\u54C1\u724C\u540C\u578B\u53F7\u8F66\u8F86\u3002"));
+      } else if (input.replacementStock === "lower_config") {
+        related.push(hit("art25", "\u9500\u552E\u8005\u65E0\u540C\u54C1\u724C\u540C\u578B\u53F7\u8F66\u8F86\uFF0C\u5E94\u5F53\u66F4\u6362\u4E0D\u4F4E\u4E8E\u539F\u8F66\u914D\u7F6E\u7684\u8F66\u8F86\u3002"));
+      } else {
+        related.push(hit("art25", "\u9500\u552E\u8005\u6682\u65E0\u53EF\u66F4\u6362\u8F66\u8F86\u4E14\u65E0\u4E0D\u4F4E\u4E8E\u539F\u8F66\u914D\u7F6E\u7684\u8F66\u8F86\uFF0C\u6D88\u8D39\u8005\u53EF\u51ED\u8D2D\u8F66\u53D1\u7968\u3001\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u9000\u8D27\u3002"));
+      }
+      related.push(hit("art26", "\u6362\u8F66\u6216\u9000\u8D27\u65F6\uFF0C\u9500\u552E\u8005\u5E94\u5F53\u8D54\u507F\u8F66\u8F86\u767B\u8BB0\u8D39\u3001\u6298\u65E7\u540E\u52A0\u88C5\u88C5\u9970\u8D39\u53CA\u76F8\u5173\u670D\u52A1\u8D39\u3002"));
+      related.push(hit("art28", "\u9500\u552E\u8005\u5E94 10 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u7B54\u590D\uFF0C20 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u5B8C\u6210\u66F4\u6362\u6216\u9000\u8D27\u5E76\u51FA\u5177\u6362\u8F66\u8BC1\u660E\u6216\u9000\u8F66\u8BC1\u660E\u3002"));
+      related.push(hit("art29", "\u4E09\u5305\u6362\u9000\u8F66\u7684\u65B0\u8F66\uFF0C\u4E09\u5305\u6709\u6548\u671F\u4E0E\u5305\u4FEE\u671F\u81EA\u66F4\u6362\u4E4B\u65E5\u8D77\u91CD\u65B0\u8BA1\u7B97\u3002"));
+    }
+    const rate = Math.min((_b = input.compensationRate) != null ? _b : MAX_COMPENSATION_RATE, MAX_COMPENSATION_RATE);
+    const compensation = {
+      applicable: art24Matched,
+      formula: "\u8865\u507F\u8D39 = \u8F66\u4EF7\u6B3E\uFF08\u5143\uFF09\xD7 \u884C\u9A76\u91CC\u7A0B\uFF08\u516C\u91CC\uFF09\xF7 1000 \xD7 n",
+      rate,
+      price: input.price,
+      mileage,
+      note: art24Matched ? "\u4F9D\u636E\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u6362\u8F66\u6216\u9000\u8D27\u7684\uFF0C\u6D88\u8D39\u8005\u5E94\u5F53\u5411\u9500\u552E\u8005\u652F\u4ED8\u4F7F\u7528\u8865\u507F\u8D39\uFF1Bn \u7531\u751F\u4EA7\u8005\u786E\u5B9A\u5E76\u660E\u793A\u5728\u4E09\u5305\u51ED\u8BC1\u4E0A\uFF0C\u4E14\u4E0D\u5F97\u9AD8\u4E8E 0.5%\u3002" : "\u7B2C\u4E8C\u5341\u4E03\u6761\u4EC5\u9002\u7528\u4E8E\u300C\u4F9D\u7167\u7B2C\u4E8C\u5341\u56DB\u6761\u7B2C\u4E00\u6B3E\u89C4\u5B9A\u300D\u6362\u8F66\u6216\u9000\u8D27\u7684\u60C5\u5F62\uFF1B\u672C\u8F66\u4E0D\u5C5E\u4E8E\u8BE5\u60C5\u5F62\u65F6\u4E0D\u4EA7\u751F\u4F7F\u7528\u8865\u507F\u8D39\u3002"
+    };
+    if (compensation.applicable && typeof input.price === "number" && input.price > 0) {
+      compensation.amount = round2(input.price * mileage * rate / 1e3);
+    }
+    if (level === "exchange_or_return") {
+      actions.push({
+        title: "\u63D0\u4EA4\u6362\u8F66\u6216\u9000\u8D27\u8981\u6C42\u5E76\u7559\u5B58\u51ED\u8BC1",
+        detail: "\u51ED\u8D2D\u8F66\u53D1\u7968\u3001\u4E09\u5305\u51ED\u8BC1\u5411\u9500\u552E\u8005\u63D0\u51FA\u4E66\u9762\u66F4\u6362\u6216\u9000\u8D27\u8981\u6C42\uFF0C\u540C\u65F6\u7D22\u53D6\u4FEE\u7406\u8BB0\u5F55\uFF08\u7B2C\u5341\u4E03\u6761\uFF09\uFF0C\u8BB0\u5F55\u4FEE\u7406\u9879\u76EE\u3001\u66F4\u6362\u96F6\u90E8\u4EF6\u540D\u79F0\u7F16\u53F7\u4E0E\u5DE5\u65F6\u6750\u6599\u8D39\u3002",
+        owner: "\u6D88\u8D39\u8005 / \u7ECF\u9500\u5546",
+        deadline: "\u9500\u552E\u8005\u81EA\u6536\u5230\u8981\u6C42\u4E4B\u65E5\u8D77 10 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u7B54\u590D"
+      });
+      actions.push({
+        title: "\u8981\u6C42\u9500\u552E\u8005\u5B8C\u6210\u66F4\u6362\u6216\u9000\u8D27",
+        detail: "\u7B26\u5408\u6761\u4EF6\u7684\uFF0C\u9500\u552E\u8005\u5E94\u5F53\u81EA\u63D0\u51FA\u8981\u6C42\u4E4B\u65E5\u8D77 20 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u5B8C\u6210\u66F4\u6362\u6216\u9000\u8D27\uFF0C\u5E76\u51FA\u5177\u6362\u8F66\u8BC1\u660E\u6216\u8005\u9000\u8F66\u8BC1\u660E\uFF1B20 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u4E0D\u80FD\u5B8C\u6210\u66F4\u6362\u7684\uFF0C\u6D88\u8D39\u8005\u53EF\u4EE5\u8981\u6C42\u9000\u8D27\uFF08\u56E0\u6D88\u8D39\u8005\u539F\u56E0\u9020\u6210\u7684\u5EF6\u8FDF\u9664\u5916\uFF09\u3002",
+        owner: "\u9500\u552E\u8005",
+        deadline: "20 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u5B8C\u6210"
+      });
+    }
+    if (level === "free_assembly") {
+      actions.push({
+        title: "\u5230\u6388\u6743\u4FEE\u7406\u7F51\u70B9\u7533\u8BF7\u514D\u8D39\u66F4\u6362\u603B\u6210",
+        detail: "\u51ED\u4E09\u5305\u51ED\u8BC1\u9009\u62E9\u66F4\u6362\u53D1\u52A8\u673A\u3001\u53D8\u901F\u5668\u3001\u52A8\u529B\u84C4\u7535\u6C60\u6216\u884C\u9A76\u9A71\u52A8\u7535\u673A\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u514D\u8D39\u66F4\u6362\uFF1B\u66F4\u6362\u540E\u7D22\u53D6\u4FEE\u7406\u8BB0\u5F55\u5E76\u6838\u5BF9\u66F4\u6362\u96F6\u90E8\u4EF6\u7F16\u53F7\u3002",
+        owner: "\u4FEE\u7406\u8005"
+      });
+    }
+    if (level === "free_repair") {
+      actions.push({
+        title: "\u5230\u6388\u6743\u4FEE\u7406\u7F51\u70B9\u7533\u8BF7\u514D\u8D39\u4FEE\u7406",
+        detail: "\u51ED\u4E09\u5305\u51ED\u8BC1\u8981\u6C42\u514D\u9664\u5DE5\u65F6\u8D39\u548C\u6750\u6599\u8D39\u4FEE\u7406\uFF0C\u5E76\u5F53\u573A\u7D22\u53D6\u4E00\u4EFD\u4FEE\u7406\u8BB0\u5F55\uFF08\u7B2C\u5341\u4E03\u6761\uFF0C\u4FEE\u7406\u8BB0\u5F55\u4FDD\u5B58\u671F\u9650\u4E0D\u4F4E\u4E8E 6 \u5E74\uFF09\u3002",
+        owner: "\u4FEE\u7406\u8005"
+      });
+    }
+    if (inWarrantyPeriod && input.cannotDriveSafely) {
+      actions.push({
+        title: "\u7533\u8BF7\u514D\u8D39\u4FEE\u7406\u54A8\u8BE2\u3001\u73B0\u573A\u670D\u52A1\u4E0E\u62D6\u8FD0",
+        detail: "\u5305\u4FEE\u671F\u5185\u56E0\u8D28\u91CF\u95EE\u9898\u4E0D\u80FD\u5B89\u5168\u884C\u9A76\u7684\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u63D0\u4F9B\u514D\u8D39\u4FEE\u7406\u54A8\u8BE2\u670D\u52A1\uFF1B\u54A8\u8BE2\u670D\u52A1\u65E0\u6CD5\u89E3\u51B3\u7684\uFF0C\u5E94\u5F53\u5F00\u5C55\u73B0\u573A\u670D\u52A1\u5E76\u627F\u62C5\u5FC5\u8981\u7684\u8F66\u8F86\u62D6\u8FD0\u8D39\u7528\u3002",
+        owner: "\u4FEE\u7406\u8005"
+      });
+    }
+    if (inWarrantyPeriod && input.singleRepairDays > SINGLE_REPAIR_COMPENSATION_DAYS) {
+      actions.push({
+        title: "\u4E3B\u5F20\u5907\u7528\u8F66\u6216\u4EA4\u901A\u8D39\u7528\u8865\u507F",
+        detail: `\u672C\u6B21\u5355\u6B21\u4FEE\u7406\u65F6\u95F4\u5DF2\u8FBE ${input.singleRepairDays} \u65E5\uFF0C\u8D85\u8FC7 5 \u65E5\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u81EA\u7B2C 6 \u65E5\u8D77\u63D0\u4F9B\u5907\u7528\u8F66\uFF0C\u6216\u8005\u652F\u4ED8\u5408\u7406\u7684\u4EA4\u901A\u8D39\u7528\u8865\u507F\u3002`,
+        owner: "\u4FEE\u7406\u8005",
+        deadline: "\u81EA\u7B2C 6 \u65E5\u8D77"
+      });
+    }
+    if (level === "out_of_period") {
+      actions.push({
+        title: "\u6838\u5BF9\u4E09\u5305\u51ED\u8BC1\u4E0E\u5382\u5BB6\u627F\u8BFA",
+        detail: "\u4E09\u5305\u6709\u6548\u671F\u5DF2\u5C4A\u6EE1\uFF0C\u53EF\u6838\u5BF9\u4E09\u5305\u51ED\u8BC1\u662F\u5426\u53E6\u6709\u66F4\u957F\u7684\u5382\u5BB6\u8D28\u4FDD\u627F\u8BFA\u3001\u6613\u635F\u8017\u96F6\u90E8\u4EF6\u8D28\u91CF\u4FDD\u8BC1\u671F\uFF0C\u4EE5\u53CA\u662F\u5426\u5B58\u5728\u672C\u89C4\u5B9A\u4E4B\u5916\u7684\u5176\u4ED6\u5408\u540C\u7EA6\u5B9A\u3002",
+        owner: "\u7ECF\u9500\u5546"
+      });
+    }
+    if (exemptions.length > 0) {
+      actions.push({
+        title: "\u6838\u5B9E\u635F\u574F\u6210\u56E0\u5E76\u7559\u5B58\u8BC1\u636E",
+        detail: "\u7B2C\u4E09\u5341\u4E8C\u6761\u7684\u514D\u9664\uFF0C\u4EC5\u9002\u7528\u4E8E\u56E0\u6240\u5217\u60C5\u5F62\u9020\u6210\u7684\u90A3\u4E00\u90E8\u5206\u635F\u574F\uFF1B\u987B\u6838\u5BF9\u4FDD\u517B\u8BB0\u5F55\u3001\u7EF4\u4FEE\u8BB0\u5F55\uFF0C\u786E\u8BA4\u635F\u574F\u4E0E\u6240\u9009\u60C5\u5F62\u4E4B\u95F4\u7684\u56E0\u679C\u5173\u7CFB\u3002",
+        owner: "\u53CC\u65B9"
+      });
+    }
+    actions.push({
+      title: "\u51FA\u73B0\u4E89\u8BAE\u65F6\u7684\u5904\u7406\u9014\u5F84",
+      detail: "\u534F\u5546\u548C\u89E3\uFF1B\u8BF7\u6C42\u6D88\u8D39\u8005\u534F\u4F1A\u6216\u5176\u4ED6\u8C03\u89E3\u7EC4\u7EC7\u8C03\u89E3\uFF1B\u5411\u5E02\u573A\u76D1\u7763\u7BA1\u7406\u90E8\u95E8\u7B49\u884C\u653F\u673A\u5173\u6295\u8BC9\uFF1B\u6309\u4EF2\u88C1\u534F\u8BAE\u4EF2\u88C1\uFF1B\u5411\u4EBA\u6C11\u6CD5\u9662\u63D0\u8D77\u8BC9\u8BBC\u3002",
+      owner: "\u6D88\u8D39\u8005"
+    });
+    const levelMeta = VERDICT_LEVEL_META[level];
+    const titleMap = {
+      exchange_or_return: "\u7B26\u5408\u6362\u8F66\u6216\u9000\u8D27\u6761\u4EF6",
+      free_assembly: "\u7B26\u5408\u514D\u8D39\u66F4\u6362\u603B\u6210\u6761\u4EF6",
+      free_repair: "\u7B26\u5408\u514D\u8D39\u4FEE\u7406\u6761\u4EF6",
+      out_of_period: "\u5DF2\u8D85\u51FA\u4E09\u5305\u6709\u6548\u671F\u4E0E\u5305\u4FEE\u671F",
+      exempt: "\u5B58\u5728\u53EF\u514D\u9664\u4E09\u5305\u8D23\u4EFB\u7684\u60C5\u5F62\uFF0C\u9700\u6838\u5B9E\u6210\u56E0",
+      need_more_info: "\u6682\u65E0\u6CD5\u76F4\u63A5\u5224\u5B9A\uFF0C\u8BF7\u8865\u5145\u4FE1\u606F"
+    };
+    const summaryParts = [];
+    if (level === "exchange_or_return") {
+      summaryParts.push("\u672C\u8F66\u7B26\u5408\u300A\u89C4\u5B9A\u300B\u6362\u8F66\u6216\u9000\u8D27\u7684\u6761\u4EF6\u3002");
+    } else if (level === "free_assembly") {
+      summaryParts.push("\u672C\u8F66\u7B26\u5408\u300A\u89C4\u5B9A\u300B\u514D\u8D39\u66F4\u6362\u603B\u6210\u7684\u6761\u4EF6\u3002");
+    } else if (level === "free_repair") {
+      summaryParts.push(
+        inSanbaoPeriod ? "\u672C\u8F66\u5728\u5305\u4FEE\u671F\u5185\u51FA\u73B0\u8D28\u91CF\u95EE\u9898\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u514D\u8D39\u4FEE\u7406\uFF08\u542B\u514D\u9664\u5DE5\u65F6\u8D39\u548C\u6750\u6599\u8D39\uFF09\uFF1B\u6362\u8F66\u3001\u9000\u8D27\u6743\u5229\u4EE5\u4E09\u5305\u6709\u6548\u671F\u4E3A\u9650\u3002" : "\u672C\u8F66\u867D\u5DF2\u8D85\u51FA\u4E09\u5305\u6709\u6548\u671F\uFF0C\u4F46\u4ECD\u5728\u5305\u4FEE\u671F\u5185\uFF08\u5305\u4FEE\u671F\u957F\u4E8E\u4E09\u5305\u6709\u6548\u671F\uFF09\uFF0C\u4FEE\u7406\u8005\u5E94\u5F53\u514D\u8D39\u4FEE\u7406\uFF08\u542B\u514D\u9664\u5DE5\u65F6\u8D39\u548C\u6750\u6599\u8D39\uFF09\uFF1B\u6362\u8F66\u3001\u9000\u8D27\u6743\u5229\u5DF2\u4E0D\u518D\u9002\u7528\u3002"
+      );
+    } else if (level === "out_of_period") {
+      summaryParts.push(
+        `\u672C\u8F66\u4E09\u5305\u6709\u6548\u671F\u5DF2\u4E8E ${deadlines.sanbaoValidUntilDate} \u5C4A\u6EE1\uFF0C\u5305\u4FEE\u671F\u5DF2\u4E8E ${deadlines.warrantyValidUntilDate} \u5C4A\u6EE1\uFF08\u5F53\u524D\u884C\u9A76\u91CC\u7A0B ${mileage} \u516C\u91CC\uFF09\uFF0C\u672C\u89C4\u5B9A\u9879\u4E0B\u7684\u514D\u8D39\u4FEE\u7406\u3001\u514D\u8D39\u66F4\u6362\u4E0E\u6362\u8F66\u3001\u9000\u8D27\u6743\u5229\u4E0D\u518D\u9002\u7528\u3002`
+      );
+    } else if (level === "exempt") {
+      summaryParts.push("\u5DF2\u52FE\u9009\u7B2C\u4E09\u5341\u4E8C\u6761\u6240\u5217\u60C5\u5F62\uFF0C\u82E5\u8BE5\u8D28\u91CF\u95EE\u9898\u786E\u7531\u76F8\u5E94\u60C5\u5F62\u9020\u6210\uFF0C\u7ECF\u8425\u8005\u53EF\u514D\u9664\u76F8\u5E94\u8D28\u91CF\u95EE\u9898\u7684\u4E09\u5305\u8D23\u4EFB\u3002");
+    } else {
+      summaryParts.push("\u5F53\u524D\u4FE1\u606F\u4E0D\u8DB3\u4EE5\u76F4\u63A5\u843D\u5230\u67D0\u4E00\u6761\u6B3E\uFF0C\u8BF7\u8865\u5145\u6545\u969C\u6027\u8D28\u3001\u4FEE\u7406\u8BB0\u5F55\u7B49\u4FE1\u606F\u540E\u518D\u5224\u5B9A\u3002");
+    }
+    summaryParts.push(
+      `\u4E09\u5305\u6709\u6548\u671F\uFF1A${deadlines.sanbaoValidUntilDate} \u6216 ${SANBAO_VALID_KM} \u516C\u91CC\uFF08\u5148\u5230\u8005\u4E3A\u51C6\uFF09\uFF0C\u5F53\u524D${inSanbaoPeriod ? "\u4ECD\u5728\u671F\u5185" : "\u5DF2\u5C4A\u6EE1"}\uFF1B\u5305\u4FEE\u671F\uFF1A${deadlines.warrantyValidUntilDate} \u6216 ${WARRANTY_KM} \u516C\u91CC\uFF08\u5148\u5230\u8005\u4E3A\u51C6\uFF09\uFF0C\u5F53\u524D${inWarrantyPeriod ? "\u4ECD\u5728\u671F\u5185" : "\u5DF2\u5C4A\u6EE1"}\u3002`
+    );
+    if (compensation.applicable && typeof compensation.amount === "number") {
+      summaryParts.push(`\u6309\u5F53\u524D\u6570\u636E\u8BD5\u7B97\u4F7F\u7528\u8865\u507F\u8D39\u7EA6 ${compensation.amount} \u5143\uFF08\u7CFB\u6570 n \u53D6 ${(rate * 100).toFixed(2)}%\uFF09\u3002`);
+    }
+    if (daysSinceStart < 0) {
+      summaryParts.push("\u6CE8\u610F\uFF1A\u5224\u5B9A\u57FA\u51C6\u65E5\u65E9\u4E8E\u8F66\u8F86\u8D77\u7B97\u65E5\uFF0C\u8BF7\u6838\u5BF9\u8D2D\u8F66\u53D1\u7968\u65E5\u671F\u4E0E\u4EA4\u4ED8\u65E5\u671F\u3002");
+    }
+    return {
+      level,
+      levelLabel: levelMeta.label,
+      title: titleMap[level],
+      summary: summaryParts.join(""),
+      matched,
+      related,
+      deadlines,
+      compensation,
+      actions,
+      exemptions,
+      regulationVersion: REGULATION_VERSION,
+      disclaimer: DISCLAIMER
+    };
+  }
+  function maskSensitive(text) {
+    if (!text) return "";
+    return text.replace(/[A-HJ-NPR-Z0-9]{17}/gi, (match) => `${match.slice(0, 3)}****${match.slice(-4)}`).replace(/(?<!\d)(1[3-9]\d{9})(?!\d)/g, "1**********").replace(/(?<!\d)(\d{3}-\d{4}-\d{4})(?!\d)/g, "***-****-****");
+  }
+  return __toCommonJS(sanbao_rules_exports);
+})();
+</script>
+<script>
+var R = window.SanbaoRules;
+const ISSUE_CATS = R.ISSUE_CATEGORIES.map(function(c){return {value:c.value,label:c.label};});
+const EXEMPTS = R.EXEMPTION_REASONS.map(function(e){return {value:e.value,label:e.label};});
+const FIELDS = [
+ {k:'dealer', label:'经销商名称', type:'text', req:true, tip:'用于后台按经销商统计查询次数', ph:'如：重庆名欧'},
+ {k:'contact', label:'经销商联系人', type:'text', req:true, ph:'服务顾问 / 联系人姓名'},
+ {k:'phone', label:'联系电话', type:'text', req:true, ph:'手机号，便于回访'},
+ {k:'vehicleType', label:'车辆类型', type:'static', req:true, value:'乘用车', code:'passenger', prefill:'乘用车', tip:'三包法适用于家用汽车，固定为乘用车'},
+ {k:'purchaseDate', label:'购车发票日期', type:'date', req:true, tip:'三包起算基准日'},
+ {k:'deliveryDate', label:'车辆交付日期', type:'date', tip:'与发票日不一致时自交付之日起算（第十八条）；建议填写'},
+ {k:'mileage', label:'当前累计行驶里程（公里）', type:'number', req:true, ph:'如 12000'},
+ {k:'price', label:'车价款（元）', type:'number', tip:'建议填写，用于第二十七条使用补偿费试算'},
+ {k:'issue', label:'故障所属类别', type:'select', req:true, options:ISSUE_CATS},
+ {k:'detail', label:'故障现象描述', type:'textarea', req:true, ph:'如：制动踏板踩下时车辆仍继续滑行'},
+ {k:'majorPart', label:'是否涉及发动机/变速器/动力蓄电池/行驶驱动电机的主要零部件', type:'select', req:true, options:[{value:'yes',label:'是'},{value:'no',label:'否'},{value:'unknown',label:'不确定'}]},
+ {k:'replaceAssembly', label:'是否需要更换总成或其主要零部件', type:'select', req:true, options:[{value:'yes',label:'是'},{value:'no',label:'否'},{value:'unknown',label:'不确定'}]},
+ {k:'cannotDrive', label:'是否因质量问题不能安全行驶', type:'select', req:true, options:[{value:'yes',label:'是'},{value:'no',label:'否'}]},
+ {k:'stock', label:'销售者当前可提供的车辆', type:'select', req:true, options:[{value:'same_model',label:'有同品牌同型号车辆'},{value:'lower_config',label:'无同品牌同型号但有不低于原车配置的车辆'},{value:'none',label:'暂无可更换车辆'}]},
+ {k:'severeCount', label:'严重安全性能故障累计修理次数', type:'number', req:true, ph:'无则填 0'},
+ {k:'assemblyCount', label:'发动机/变速器/动力蓄电池/行驶驱动电机累计更换次数', type:'number', req:true, ph:'无则填 0'},
+ {k:'partCount', label:'同一主要零部件累计更换次数', type:'number', req:true, ph:'无则填 0'},
+ {k:'totalDays', label:'因质量问题累计修理天数', type:'number', req:true, ph:'无则填 0'},
+ {k:'sameCount', label:'同一质量问题累计修理次数', type:'number', req:true, ph:'无则填 0'},
+ {k:'singleDays', label:'本次单次修理时间（日）', type:'number', req:true, ph:'无则填 0'},
+ {k:'rate', label:'使用补偿系数 n', type:'static', req:true, value:'0.5%（按上限试算）', code:'0.005', prefill:'0.005', tip:'按上限 0.5% 试算，以三包凭证载明值为准'},
+ {k:'exempt', label:'免责情形（可多选）', type:'multi', req:true, options:EXEMPTS, tip:'第三十二条：如实勾选；均不涉及请选「以上均不涉及」'}
+];
+</script>
+<script>
+var R = window.SanbaoRules;
+var FORM_URL = 'https://tcnzh23c4ivt.feishu.cn/share/base/shrcnR0LWTmrxLa1VhHYskif7ld';
+var TITLE = {
+ dealer:'经销商名称', contact:'经销商联系人', phone:'联系电话', vehicleType:'车辆类型',
+ purchaseDate:'购车发票日期', deliveryDate:'车辆交付日期', mileage:'当前累计行驶里程（公里）',
+ price:'车价款（元）', rate:'使用补偿系数 n', issue:'故障所属类别', detail:'故障现象描述',
+ majorPart:'是否涉及发动机/变速器/动力蓄电池/行驶驱动电机的主要零部件',
+ replaceAssembly:'是否需要更换总成或其主要零部件', cannotDrive:'是否因质量问题不能安全行驶',
+ stock:'销售者当前可提供的车辆', severeCount:'严重安全性能故障累计修理次数',
+ assemblyCount:'发动机/变速器/动力蓄电池/行驶驱动电机累计更换次数',
+ partCount:'同一主要零部件累计更换次数', totalDays:'因质量问题累计修理天数',
+ sameCount:'同一质量问题累计修理次数', singleDays:'本次单次修理时间（日）',
+ exempt:'免责情形（可多选）'
+};
+var LABEL = {};
+ISSUE_CATS.forEach(function(o){ LABEL[o.value]=o.label; });
+EXEMPTS.forEach(function(o){ LABEL[o.value]=o.label; });
+var STOCK_LABEL={'same_model':'有同品牌同型号车辆','lower_config':'无同品牌同型号但有不低于原车配置的车辆','none':'暂无可更换车辆'};
+var VEH_LABEL={'passenger':'乘用车','pickup':'营运货车'};
+
+function el(tag, cls, html){ var n=document.createElement(tag); if(cls)n.className=cls; if(html!=null)n.innerHTML=html; return n; }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on');},1900); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildForm(){
+  var box=document.getElementById('formFields');
+  FIELDS.forEach(function(f){
+    var wrap=el('div','f'+(f.type==='textarea'||f.type==='multi'?' full':''));
+    var lb=el('label'); lb.setAttribute('for','f_'+f.k);
+    lb.innerHTML = esc(f.label)+(f.req?'<span class="req">*</span>':'')+(f.tip?'<span class="tip">'+esc(f.tip)+'</span>':'');
+    wrap.appendChild(lb);
+    if(f.type==='select'){
+      var s=el('select'); s.id='f_'+f.k;
+      s.innerHTML='<option value="">请选择</option>'+f.options.map(function(o){return '<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>';}).join('');
+      wrap.appendChild(s);
+    }else if(f.type==='multi'){
+      var c=el('div','chips'); c.id='f_'+f.k;
+      f.options.forEach(function(o){
+        var chip=el('span','chip',esc(o.label)); chip.dataset.value=o.value;
+        chip.onclick=function(){ chip.classList.toggle('on'); if(chip.dataset.value!=='__none__'){ var nz=c.querySelector('.chip.none'); if(nz) nz.classList.remove('on'); } };
+        c.appendChild(chip);
+      });
+      var noneChip=el('span','chip none','以上均不涉及（无免责情形）'); noneChip.dataset.value='__none__';
+      noneChip.onclick=function(){ if(noneChip.classList.contains('on')){ noneChip.classList.remove('on'); } else { c.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); }); noneChip.classList.add('on'); } };
+      c.appendChild(noneChip);
+      wrap.appendChild(c);
+    }else if(f.type==='static'){
+      var sd=el('div','static'); sd.id='f_'+f.k;
+      sd.innerHTML=esc(f.value)+'<span class="fix">固定</span>';
+      wrap.appendChild(sd);
+    }else if(f.type==='textarea'){
+      var ta=el('textarea'); ta.id='f_'+f.k; ta.placeholder=f.ph||''; wrap.appendChild(ta);
+    }else{
+      var i=el('input'); i.id='f_'+f.k; i.type=f.type; if(f.ph)i.placeholder=f.ph; wrap.appendChild(i);
+    }
+    box.appendChild(wrap);
+  });
+  var d=document.getElementById('f_purchaseDate');
+  d.max=new Date().toISOString().slice(0,10);
+}
+
+function collect(){
+  var out={exemptions:[],today:new Date().toISOString().slice(0,10)};
+  var errs=[];
+  FIELDS.forEach(function(f){
+    if(f.type==='static'){ out[f.k]=f.code!==undefined?f.code:f.value; return; }
+    if(f.type==='multi'){
+      var on=document.querySelectorAll('#f_'+f.k+' .chip.on');
+      on.forEach(function(c){ if(c.dataset.value!=='__none__') out.exemptions.push(c.dataset.value); });
+      if(f.req && on.length===0){ errs.push(f.label); }
+      return;
+    }
+    var n=document.getElementById('f_'+f.k); var v=n?(n.value||'').trim():'';
+    if(f.req && !v){ errs.push(f.label); }
+    out[f.k]=v;
+  });
+  if(errs.length){
+    document.querySelectorAll('.miss').forEach(function(n){ n.classList.remove('miss'); });
+    var first=null;
+    errs.forEach(function(lab){ FIELDS.forEach(function(f){ if(f.label===lab){ var n=document.getElementById('f_'+f.k); if(n){ if(!first) first=n; n.classList.add('miss'); } } }); });
+    toast('请填写：'+errs.slice(0,3).join('、')+(errs.length>3?(' 等 '+errs.length+' 项'):''));
+    if(first && first.scrollIntoView){ try{ first.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
+    return null;
+  }
+  out.mileage=Number(out.mileage)||0;
+  out.price=out.price===''?undefined:Number(out.price);
+  out.rate=out.rate===''?undefined:Number(out.rate);
+  out.severeCount=Number(out.severeCount)||0;
+  out.assemblyCount=Number(out.assemblyCount)||0;
+  out.partCount=Number(out.partCount)||0;
+  out.totalDays=Number(out.totalDays)||0;
+  out.sameCount=Number(out.sameCount)||0;
+  out.singleDays=Number(out.singleDays)||0;
+  out.issueCategory=out.issue;
+  out.isMajorPart=out.majorPart==='yes';
+  out.replaceAssembly=out.replaceAssembly==='yes';
+  out.cannotDriveSafely=out.cannotDrive==='yes';
+  out.replacementStock=out.stock||'none';
+  out.compensationRate=out.rate===''?0.005:Number(out.rate);
+  if(!out.deliveryDate) out.deliveryDate=undefined;
+  return out;
+}
+
+function verdictBox(v){
+  var tone={exchange_or_return:'red',free_assembly:'orange',free_repair:'green',out_of_period:'grey',exempt:'grey',need_more_info:'grey'}[v.level];
+  var b=el('div','verdict tone-'+tone); b.id='verdict';
+  var head=el('div','v-head');
+  head.appendChild(el('div','v-badge',esc(v.levelLabel)));
+  head.appendChild(el('div','v-title',esc(v.title)));
+  b.appendChild(head);
+  b.appendChild(el('div','v-sum',esc(v.summary)));
+  return b;
+}
+
+function clauseHTML(c, ref){
+  var d=el('div','clause'+(ref?' ref':''));
+  d.innerHTML='<div class="t"><span class="a">'+esc(c.article)+'</span>'+esc(c.title)+'</div>'+
+    '<div class="q">'+esc(c.quote)+'</div>'+
+    '<div class="r"><b>适用情形：</b>'+esc(c.reason)+'</div>'+
+    '<div class="e">消费者权利：'+esc(c.effect)+'</div>';
+  return d;
+}
+
+function render(v){
+  var host=document.getElementById('result');
+  host.innerHTML='';
+  host.appendChild(verdictBox(v));
+  var card=el('div','card'); var sec=el('div','sec');
+  sec.appendChild(el('h3',null,'三包期限与剩余'));
+  var rows=[['起算日', v.deadlines.startDate+'（'+v.deadlines.startDateBasis+'）'],
+    ['三包有效期', v.deadlines.sanbaoValidUntilDate+' 或 '+v.deadlines.sanbaoValidUntilMileage+' 公里，先到者为准 —— '+(v.deadlines.inSanbaoPeriod?'仍在期内':'已届满')],
+    ['包修期', v.deadlines.warrantyValidUntilDate+' 或 '+v.deadlines.warrantyValidUntilMileage+' 公里，先到者为准 —— '+(v.deadlines.inWarrantyPeriod?'仍在期内':'已届满')],
+    ['已用天数 / 里程', '起算后第 '+v.deadlines.daysSinceStart+' 日，当前里程 '+ (Number(document.getElementById('f_mileage').value)||0) +' 公里'],
+    ['剩余', '三包剩 '+v.deadlines.sanbaoDaysLeft+' 天 / '+v.deadlines.sanbaoKmLeft+' 公里；包修剩 '+v.deadlines.warrantyDaysLeft+' 天 / '+v.deadlines.warrantyKmLeft+' 公里'],
+    ['60日/3000公里内', v.deadlines.within60Days3000Km?'是':'否'],
+    ['起算7日内', v.deadlines.within7Days?'是':'否']];
+  var tb=el('table','kv');
+  tb.innerHTML=rows.map(function(r){return '<tr><td class="k">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>';}).join('');
+  sec.appendChild(tb);
+  card.appendChild(sec); host.appendChild(card);
+
+  if(v.matched.length){
+    var c2=el('div','card'); var s2=el('div','sec');
+    s2.appendChild(el('h3',null,'命中条款'));
+    v.matched.forEach(function(c){ s2.appendChild(clauseHTML(c,false)); });
+    c2.appendChild(s2); host.appendChild(c2);
+  }
+  if(v.related.length){
+    var c3=el('div','card'); var s3=el('div','sec');
+    s3.appendChild(el('h3',null,'相关条款（需一并核对）'));
+    v.related.forEach(function(c){ s3.appendChild(clauseHTML(c,true)); });
+    c3.appendChild(s3); host.appendChild(c3);
+  }
+  var c4=el('div','card'); var s4=el('div','sec');
+  s4.appendChild(el('h3',null,'使用补偿费'));
+  s4.appendChild(el('div',null,'<b>'+esc(v.compensation.formula)+'</b><br>系数 n：'+(v.compensation.rate*100).toFixed(2)+'%（上限 0.5%）'+(v.compensation.applicable&&v.compensation.amount!=null?'　→　试算金额：<b style="color:#C4341F;font-size:17px">'+v.compensation.amount+' 元</b>':'<br>本情形不产生使用补偿费')));
+  s4.appendChild(el('div','note',esc(v.compensation.note)));
+  c4.appendChild(s4); host.appendChild(c4);
+
+  var c5=el('div','card'); var s5=el('div','sec');
+  s5.appendChild(el('h3',null,'建议动作'));
+  var ol=el('ol','ol');
+  v.actions.forEach(function(a){ ol.appendChild(el('li',null,'<b>'+esc(a.title)+'</b>'+esc(a.detail)+'<span>责任方：'+esc(a.owner)+(a.deadline?'　·　时限：'+esc(a.deadline):'')+'</span>')); });
+  s5.appendChild(ol);
+  s5.appendChild(el('div','note','结论仅供辅助判断，不构成法律意见。实际三包期限以三包凭证载明为准；使用补偿系数 n 以生产者明示值为准；如与主管部门认定不一致，以主管部门认定为准。'));
+  c5.appendChild(s5); host.appendChild(c5);
+  host.style.display='block';
+}
+
+function prefillURL(v){
+  var p=[];
+  function add(title,val){ if(val!==''&&val!=null) p.push('prefill_'+encodeURIComponent(title)+'='+encodeURIComponent(val)); }
+  function dateStr(d){ return d? d+' 00:00:00' : ''; }
+  add(TITLE.dealer, document.getElementById('f_dealer').value.trim());
+  add(TITLE.contact, document.getElementById('f_contact').value.trim());
+  add(TITLE.phone, document.getElementById('f_phone').value.trim());
+  add(TITLE.vehicleType, '乘用车');
+  add(TITLE.purchaseDate, dateStr(document.getElementById('f_purchaseDate').value));
+  add(TITLE.deliveryDate, dateStr(document.getElementById('f_deliveryDate').value));
+  add(TITLE.mileage, document.getElementById('f_mileage').value);
+  add(TITLE.price, document.getElementById('f_price').value);
+  add(TITLE.rate, '0.005');
+  add(TITLE.issue, LABEL[document.getElementById('f_issue').value]||'');
+  var d=document.getElementById('f_detail').value.trim();
+  var concl='【系统初步判定】'+v.title+'；命中条款：'+(v.matched.map(function(c){return c.article;}).join('、')||'无')+'；三包有效期至 '+v.deadlines.sanbaoValidUntilDate+' 或 '+v.deadlines.sanbaoValidUntilMileage+' 公里，包修期至 '+v.deadlines.warrantyValidUntilDate+' 或 '+v.deadlines.warrantyValidUntilMileage+' 公里。';
+  add(TITLE.detail, d? d+'\n'+concl : concl);
+  var mp=document.getElementById('f_majorPart').value; if(mp) add(TITLE.majorPart, mp==='yes'?'是':(mp==='no'?'否':'不确定'));
+  var rp=document.getElementById('f_replaceAssembly').value; if(rp) add(TITLE.replaceAssembly, rp==='yes'?'是':(rp==='no'?'否':'不确定'));
+  var cd=document.getElementById('f_cannotDrive').value; if(cd) add(TITLE.cannotDrive, cd==='yes'?'是':'否');
+  var st=document.getElementById('f_stock').value; if(st) add(TITLE.stock, STOCK_LABEL[st]);
+  add(TITLE.severeCount, document.getElementById('f_severeCount').value);
+  add(TITLE.assemblyCount, document.getElementById('f_assemblyCount').value);
+  add(TITLE.partCount, document.getElementById('f_partCount').value);
+  add(TITLE.totalDays, document.getElementById('f_totalDays').value);
+  add(TITLE.sameCount, document.getElementById('f_sameCount').value);
+  add(TITLE.singleDays, document.getElementById('f_singleDays').value);
+  var exs=[]; document.querySelectorAll('#f_exempt .chip.on').forEach(function(c){ if(c.dataset.value!=='__none__') exs.push(LABEL[c.dataset.value]); });
+  if(exs.length) add(TITLE.exempt, exs.join(','));
+  return FORM_URL+'?'+p.join('&');
+}
+
+function summaryText(v){
+  var s=v.title+'\n'+v.summary+'\n\n命中条款：'+(v.matched.map(function(c){return c.article+' '+c.title;}).join('；')||'无');
+  if(v.related.length) s+='\n相关条款：'+v.related.map(function(c){return c.article;}).join('、');
+  s+='\n\n'+v.actions.map(function(a){return '· '+a.title+'（'+a.owner+(a.deadline?'，'+a.deadline:'')+'）';}).join('\n');
+  s+='\n\n依据：'+v.regulationVersion+'\n'+v.disclaimer;
+  return s;
+}
+
+var lastVerdict=null, lastUrl='';
+function doJudge(){
+  var inp=collect(); if(!inp) return;
+  lastVerdict=R.evaluateSanbao(inp);
+  render(lastVerdict);
+  lastUrl=prefillURL(lastVerdict);
+  var lk=document.getElementById('prefillLink'); lk.textContent=lastUrl; lk.style.display='block';
+  var rbox=document.getElementById('result'); if(rbox && rbox.scrollIntoView){ try{ rbox.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+  toast('判定完成');
+}
+function doSubmit(){
+  if(!lastVerdict){ toast('请先点击「开始判定」'); return; }
+  var w=null; try{ w=window.open(lastUrl,'_blank'); }catch(e){}
+  if(!w){ toast('浏览器拦截了新窗口，请允许弹窗或复制链接'); }
+  toast('已打开预填表单，提交后自动计入查询次数');
+}
+function doCopy(){
+  if(!lastVerdict){ toast('请先点击「开始判定」'); return; }
+  var text=summaryText(lastVerdict);
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){toast('结论摘要已复制');},function(){fallbackCopy(text);}); }
+  else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta=el('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('结论摘要已复制'); }catch(e){ toast('复制失败，请手动选择'); }
+  document.body.removeChild(ta);
+}
+function doCopyLink(){
+  if(!lastUrl){ toast('请先点击「开始判定」'); return; }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(lastUrl).then(function(){toast('预填链接已复制');},function(){toast('复制失败，请手动复制下方链接');}); }
+  else toast('请手动复制下方链接');
+}
+function doReset(){
+  document.getElementById('result').style.display='none';
+  document.getElementById('formFields').querySelectorAll('input,select,textarea').forEach(function(n){ n.value=''; });
+  document.querySelectorAll('.chip.on').forEach(function(c){ c.classList.remove('on'); });
+  document.querySelectorAll('.miss').forEach(function(n){ n.classList.remove('miss'); });
+  lastVerdict=null; lastUrl=''; document.getElementById('prefillLink').style.display='none';
+  toast('已清空');
+}
+function initPage(){
+  buildForm();
+  document.getElementById('btnJudge').onclick=doJudge;
+  document.getElementById('btnSubmit').onclick=doSubmit;
+  document.getElementById('btnCopy').onclick=doCopy;
+  document.getElementById('btnCopyLink').onclick=doCopyLink;
+  document.getElementById('btnReset').onclick=doReset;
+}
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',initPage); } else { initPage(); }
+</script>
+</body>
+</html>
